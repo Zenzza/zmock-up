@@ -1,0 +1,3148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zmock-up | Studio Mockup Generator</title>
+  <meta name="description" content="Drop one design and preview twelve studio mockups across devices, print, and merch locally in your browser." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2F0EB;
+      --ink: #111214;
+      --ink-muted: #52555C;
+      --hairline: #E2DFD7;
+      --hairline-strong: #C7C3B8;
+      --accent: #1D4ED8;
+      --accent-hover: #1E40AF;
+      --accent-text: #1D4ED8;
+      --accent-tint: #EFF4FF;
+      --danger: #B91C1C;
+      --danger-tint: #FEF2F2;
+      --shadow-drawer: -12px 0 40px rgba(17, 18, 20, 0.12);
+      --shadow-float: 0 10px 30px rgba(17, 18, 20, 0.16);
+      --font-sans: 'Instrument Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --container: 1440px;
+      --gutter: clamp(1rem, 2.8vw, 2.5rem);
+      --transition-fast: 150ms ease-out;
+      --transition-drawer: 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0E1012;
+      --surface: #16191D;
+      --surface-subtle: #1E2228;
+      --ink: #F4F3EF;
+      --ink-muted: #A0A6B0;
+      --hairline: #272B33;
+      --hairline-strong: #3B414D;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-text: #60A5FA;
+      --accent-tint: #172554;
+      --danger: #F87171;
+      --danger-tint: #2A1215;
+      --shadow-drawer: -16px 0 48px rgba(0, 0, 0, 0.48);
+      --shadow-float: 0 12px 36px rgba(0, 0, 0, 0.52);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      font-size: 0.9375rem;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--accent-tint);
+      color: var(--ink);
+    }
+
+    input, textarea {
+      caret-color: var(--accent);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--hairline-strong);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ink-muted);
+    }
+
+    button, a[href], select, input[type="checkbox"], input[type="range"], input[type="color"], label[for] {
+      cursor: pointer;
+    }
+    button:disabled, input:disabled {
+      cursor: not-allowed;
+      opacity: 0.48;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 1000;
+      background: var(--accent);
+      color: #FFFFFF;
+      padding: 0.75rem 1.25rem;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 0.75rem;
+      top: 0.75rem;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: var(--container);
+      margin: 0 auto;
+      padding-inline: var(--gutter);
+    }
+
+    /* Top Utility Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .topbar-inner {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .wordmark {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .wordmark-mark {
+      width: 14px;
+      height: 14px;
+      border: 1.5px solid var(--ink);
+      display: inline-block;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .wordmark-mark::after {
+      content: "";
+      position: absolute;
+      inset: 2px;
+      background: var(--accent);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+    .active-file-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.625rem;
+      padding: 0.3rem 0.625rem;
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      font-size: 0.8125rem;
+      max-width: 340px;
+    }
+    .active-file-chip[hidden] {
+      display: none;
+    }
+    .active-file-name {
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .active-file-dims {
+      color: var(--ink-muted);
+      font-size: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      min-height: 36px;
+      padding: 0 0.875rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      line-height: 1;
+      text-decoration: none;
+      transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #FFFFFF;
+    }
+    .btn-ghost {
+      border-color: transparent;
+      background: transparent;
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: var(--surface-subtle);
+      border-color: var(--hairline);
+    }
+    .btn-danger-ghost {
+      border-color: transparent;
+      background: transparent;
+      color: var(--danger);
+    }
+    .btn-danger-ghost:hover:not(:disabled) {
+      background: var(--danger-tint);
+      border-color: var(--danger);
+    }
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 0.65rem;
+      font-size: 0.8125rem;
+    }
+    .btn-icon {
+      min-width: 36px;
+      width: 36px;
+      padding: 0;
+    }
+
+    /* Studio Input Strip */
+    .studio-header {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--bg);
+    }
+    .studio-header-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 0;
+    }
+    .studio-intro {
+      padding: clamp(1.75rem, 3vw, 2.75rem) clamp(1.25rem, 3vw, 2.75rem) clamp(1.75rem, 3vw, 2.75rem) 0;
+      border-right: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.25rem;
+    }
+    .studio-intro h1 {
+      margin: 0;
+      font-size: clamp(1.85rem, 3.1vw, 2.85rem);
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      font-weight: 600;
+      max-width: 17ch;
+      text-wrap: balance;
+    }
+    .studio-intro p {
+      margin: 0;
+      color: var(--ink-muted);
+      max-width: 48ch;
+      font-size: 0.9375rem;
+    }
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+      padding-top: 0.25rem;
+    }
+    .sample-label {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      margin-right: 0.25rem;
+    }
+    .sample-btn {
+      min-height: 32px;
+      padding: 0 0.65rem;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+      transition: border-color var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+    }
+    .sample-btn:hover {
+      border-color: var(--ink);
+    }
+    .sample-btn[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+    }
+
+    /* Dropzone */
+    .studio-upload-pane {
+      padding: clamp(1.25rem, 2.5vw, 2rem) 0 clamp(1.25rem, 2.5vw, 2rem) clamp(1.25rem, 3vw, 2.75rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.75rem;
+    }
+    .dropzone {
+      border: 1px dashed var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 1.5rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      transition: border-color var(--transition-fast), background var(--transition-fast);
+    }
+    .dropzone.is-dragover {
+      border-style: solid;
+      border-color: var(--accent);
+      background: var(--accent-tint);
+    }
+    .dropzone-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+    .dropzone-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--ink);
+    }
+    .dropzone-meta {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .dropzone-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .error-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.65rem 0.875rem;
+      border: 1px solid var(--danger);
+      border-radius: var(--radius-sm);
+      background: var(--danger-tint);
+      color: var(--danger);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .error-banner[hidden] {
+      display: none;
+    }
+
+    /* Catalog Toolbar */
+    .toolbar {
+      border-bottom: 1px solid var(--hairline);
+      background: var(--surface);
+    }
+    .toolbar-inner {
+      min-height: 54px;
+      padding-block: 0.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+    .filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .filter-tab {
+      min-height: 36px;
+      padding: 0 0.75rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      transition: color var(--transition-fast), background var(--transition-fast), border-color var(--transition-fast);
+    }
+    .filter-tab:hover {
+      color: var(--ink);
+      background: var(--surface-subtle);
+    }
+    .filter-tab[aria-selected="true"] {
+      color: var(--ink);
+      background: var(--bg);
+      border-color: var(--hairline-strong);
+      font-weight: 600;
+    }
+    .filter-count {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1rem;
+    }
+    .global-backdrop-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .control-inline-label {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+    .swatch-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline-strong);
+      padding: 0;
+      position: relative;
+      transition: transform var(--transition-fast), border-color var(--transition-fast);
+    }
+    .swatch-btn:hover {
+      transform: scale(1.08);
+      border-color: var(--ink);
+    }
+    .swatch-btn[aria-pressed="true"] {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    .swatch-checker {
+      background-image:
+        linear-gradient(45deg, #ccc 25%, transparent 25%),
+        linear-gradient(-45deg, #ccc 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #ccc 75%),
+        linear-gradient(-45deg, transparent 75%, #ccc 75%);
+      background-size: 8px 8px;
+      background-position: 0 0, 0 4px, 4px -4px, -4px 0;
+      background-color: #ffffff;
+    }
+
+    /* Status Line for Loading / Rendering */
+    .render-status {
+      padding: 0.625rem 0;
+      border-bottom: 1px solid var(--hairline);
+      background: var(--accent-tint);
+      color: var(--accent-text);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .render-status[hidden] {
+      display: none;
+    }
+
+    /* Swiss Editorial Catalog Grid */
+    .catalog-section {
+      padding-block: 0 5.5rem;
+    }
+    .catalog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--hairline);
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+    .mockup-cell {
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      transition: background var(--transition-fast);
+    }
+    .mockup-cell.is-selected {
+      background: var(--accent-tint);
+    }
+
+    .mockup-stage {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      width: 100%;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .mockup-canvas-btn {
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      text-align: left;
+    }
+    .mockup-canvas-btn canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .mockup-cell:hover .mockup-canvas-btn canvas {
+      transform: scale(1.02);
+    }
+
+    .cell-select-wrap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cell-checkbox {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      margin: 0;
+    }
+
+    .cell-quick-actions {
+      position: absolute;
+      right: 0.625rem;
+      bottom: 0.625rem;
+      z-index: 3;
+      display: flex;
+      gap: 0.375rem;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity var(--transition-fast), transform var(--transition-fast);
+    }
+    .mockup-cell:hover .cell-quick-actions,
+    .mockup-cell:focus-within .cell-quick-actions {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mockup-meta {
+      padding: 0.875rem 1rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .mockup-title-group {
+      min-width: 0;
+    }
+    .mockup-title {
+      margin: 0;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mockup-cat {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      text-transform: capitalize;
+    }
+    .mockup-dims {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    /* Floating Batch Export Bar */
+    .batch-bar {
+      position: fixed;
+      left: 50%;
+      bottom: 1.25rem;
+      transform: translateX(-50%);
+      z-index: 50;
+      background: var(--surface);
+      border: 1px solid var(--ink);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-float);
+      padding: 0.625rem 0.875rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      max-width: calc(100vw - 1.5rem);
+      flex-wrap: wrap;
+    }
+    .batch-bar[hidden] {
+      display: none;
+    }
+    .batch-count {
+      font-size: 0.875rem;
+      font-weight: 600;
+      padding-right: 0.5rem;
+      border-right: 1px solid var(--hairline);
+    }
+    .select-input {
+      min-height: 34px;
+      padding: 0 0.6rem;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+    }
+
+    /* Focused Quick Editor Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(14, 16, 18, 0.54);
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--transition-drawer);
+    }
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .drawer-panel {
+      width: min(1040px, 100vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--hairline);
+      box-shadow: var(--shadow-drawer);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      grid-template-rows: 56px minmax(0, 1fr);
+      transform: translateX(24px);
+      transition: transform var(--transition-drawer);
+    }
+    .drawer-backdrop.is-open .drawer-panel {
+      transform: translateX(0);
+    }
+    .drawer-header {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid var(--hairline);
+      padding: 0 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .drawer-title-wrap {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      min-width: 0;
+    }
+    .drawer-title-wrap h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+    .drawer-preview-pane {
+      background: var(--surface-subtle);
+      border-right: 1px solid var(--hairline);
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.875rem;
+      overflow: hidden;
+      position: relative;
+    }
+    .editor-canvas-frame {
+      width: 100%;
+      max-width: 620px;
+      aspect-ratio: 4 / 3;
+      border: 1px solid var(--hairline);
+      background: var(--surface);
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+    }
+    .editor-canvas-frame:active {
+      cursor: grabbing;
+    }
+    .editor-canvas-frame canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .editor-hint {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    .drawer-controls {
+      overflow-y: auto;
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      padding-bottom: 1.125rem;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .control-group:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+    .control-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .control-label {
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .control-value {
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+    .swatch-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .swatch-grid .swatch-btn {
+      width: 28px;
+      height: 28px;
+    }
+    .color-input-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      padding: 0 0.4rem 0 0.2rem;
+      height: 28px;
+      background: var(--bg);
+    }
+    .color-input-wrap input[type="color"] {
+      width: 20px;
+      height: 20px;
+      border: 0;
+      padding: 0;
+      background: transparent;
+    }
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border: 1px solid var(--hairline-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: var(--bg);
+    }
+    .segmented button {
+      min-height: 34px;
+      border: 0;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: var(--font-sans);
+      font-size: 0.8125rem;
+      font-weight: 500;
+    }
+    .segmented button + button {
+      border-left: 1px solid var(--hairline-strong);
+    }
+    .segmented button[aria-pressed="true"] {
+      background: var(--ink);
+      color: var(--surface);
+      font-weight: 600;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+    }
+    .nudge-grid {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .export-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.5rem;
+    }
+    .drawer-footer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      margin-top: auto;
+    }
+
+    /* Minimal Footer + Honest Prototype State Inspection Bar */
+    .site-footer {
+      border-top: 1px solid var(--hairline);
+      background: var(--surface);
+      padding: 1.25rem 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
+    }
+    .footer-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+    }
+    .proto-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1120px) {
+      .catalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .studio-header-grid {
+        grid-template-columns: 1fr;
+      }
+      .studio-intro {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+        padding: 1.75rem 0;
+      }
+      .studio-upload-pane {
+        padding: 1.25rem 0 1.5rem;
+      }
+      .drawer-panel {
+        grid-template-columns: 1fr;
+        grid-template-rows: 56px minmax(260px, 44vh) minmax(0, 1fr);
+      }
+      .drawer-preview-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+        padding: 1rem;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .catalog-grid {
+        grid-template-columns: 1fr;
+      }
+      .active-file-chip {
+        display: none;
+      }
+      .dropzone {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .dropzone-actions .btn {
+        width: 100%;
+        min-height: 44px;
+      }
+      .btn {
+        min-height: 44px;
+      }
+      .btn-sm {
+        min-height: 40px;
+      }
+      .cell-quick-actions {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#catalog" class="skip-link">Skip to mockup catalog</a>
+
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a href="#top" class="wordmark" aria-label="zmock-up home">
+        <span class="wordmark-mark" aria-hidden="true"></span>
+        <span>zmock-up</span>
+      </a>
+
+      <div class="topbar-actions">
+        <div class="active-file-chip" id="activeFileChip">
+          <span class="active-file-name" id="activeFileName">swiss-exhibition.sample</span>
+          <span class="active-file-dims mono" id="activeFileDims">1200x1500</span>
+          <button type="button" class="btn btn-ghost btn-sm" id="clearTopBtn" aria-label="Clear active design">Clear</button>
+        </div>
+        <button type="button" class="btn btn-icon" id="themeToggle" aria-label="Switch to dark mode" title="Toggle light and dark theme">
+          <svg id="themeIcon" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+            <path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3Z"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="studio-header" aria-label="Design upload and sample controls">
+      <div class="wrap studio-header-grid">
+        <div class="studio-intro">
+          <div>
+            <h1>Drop one design. Preview twelve studio mockups.</h1>
+            <p style="margin-top: 0.75rem;">Curated 3D-angled and isometric studio mockups rendered locally in your browser. Export crisp transparent PNG cutouts, WebP, or a single ZIP archive.</p>
+          </div>
+          <div class="sample-row" role="group" aria-label="Built-in sample designs">
+            <span class="sample-label">Try sample:</span>
+            <button type="button" class="sample-btn" data-sample="swiss" aria-pressed="true">Swiss Poster</button>
+            <button type="button" class="sample-btn" data-sample="ui" aria-pressed="false">Product UI</button>
+            <button type="button" class="sample-btn" data-sample="emblem" aria-pressed="false">Brand Emblem</button>
+          </div>
+        </div>
+
+        <div class="studio-upload-pane">
+          <div class="dropzone" id="dropzone" aria-label="File upload area">
+            <div class="dropzone-copy">
+              <span class="dropzone-title" id="dropzoneTitle">Drop design file here or paste (Ctrl+V)</span>
+              <span class="dropzone-meta mono">PNG, JPG, WebP, SVG / max 20 MB</span>
+            </div>
+            <div class="dropzone-actions">
+              <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="sr-only" />
+              <button type="button" class="btn btn-primary" id="uploadTrigger">
+                <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+                  <path d="M8 11V3M4.5 6.5 8 3l3.5 3.5M2.5 13h11"/>
+                </svg>
+                <span>Upload design</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="error-banner" id="errorBanner" role="alert" hidden>
+            <span id="errorText">Unsupported file type. Use PNG, JPG, WebP, or SVG under 20 MB.</span>
+            <button type="button" class="btn btn-sm btn-danger-ghost" id="dismissErrorBtn">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="toolbar" aria-label="Catalog filters and global studio controls">
+      <div class="wrap toolbar-inner">
+        <div class="filter-tabs" role="tablist" aria-label="Mockup category">
+          <button type="button" class="filter-tab" role="tab" data-cat="all" aria-selected="true">All <span class="filter-count mono">12</span></button>
+          <button type="button" class="filter-tab" role="tab" data-cat="devices" aria-selected="false">Devices <span class="filter-count mono">4</span></button>
+          <button type="button" class="filter-tab" role="tab" data-cat="print" aria-selected="false">Print <span class="filter-count mono">4</span></button>
+          <button type="button" class="filter-tab" role="tab" data-cat="merch" aria-selected="false">Merch <span class="filter-count mono">4</span></button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="global-backdrop-group" role="group" aria-label="Global studio backdrop">
+            <span class="control-inline-label">Backdrop</span>
+            <button type="button" class="swatch-btn" data-global-bg="#F2F0EB" style="background:#F2F0EB" aria-label="Warm Paper backdrop" aria-pressed="true" title="Warm Paper"></button>
+            <button type="button" class="swatch-btn" data-global-bg="#FFFFFF" style="background:#FFFFFF" aria-label="Pure White backdrop" aria-pressed="false" title="Pure White"></button>
+            <button type="button" class="swatch-btn" data-global-bg="#D9D7D0" style="background:#D9D7D0" aria-label="Architectural Concrete backdrop" aria-pressed="false" title="Concrete"></button>
+            <button type="button" class="swatch-btn" data-global-bg="#1E2228" style="background:#1E2228" aria-label="Studio Obsidian backdrop" aria-pressed="false" title="Obsidian"></button>
+            <button type="button" class="swatch-btn swatch-checker" data-global-bg="transparent" aria-label="Transparent PNG cutout backdrop" aria-pressed="false" title="Transparent PNG"></button>
+          </div>
+          <button type="button" class="btn btn-sm" id="selectAllBtn">Select all (12)</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="render-status" id="renderStatus" role="status" aria-live="polite" hidden>
+      <div class="wrap mono" id="renderStatusText">Rendering 12 studio mockups...</div>
+    </div>
+
+    <section class="catalog-section" id="catalog" aria-label="Mockup catalog grid">
+      <div class="wrap">
+        <div class="catalog-grid" id="catalogGrid"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Floating Batch Export Bar -->
+  <div class="batch-bar" id="batchBar" role="region" aria-label="Batch export actions" hidden>
+    <span class="batch-count mono" id="batchCountText">0 selected</span>
+    <label for="batchFormat" class="sr-only">Batch export format</label>
+    <select id="batchFormat" class="select-input">
+      <option value="png-1">PNG 1x</option>
+      <option value="png-2">PNG 2x</option>
+      <option value="webp-2">WebP 2x</option>
+    </select>
+    <button type="button" class="btn btn-sm btn-ghost" id="clearSelectionBtn">Clear</button>
+    <button type="button" class="btn btn-sm btn-primary" id="downloadZipBtn">Download ZIP</button>
+  </div>
+
+  <!-- Focused Quick Editor Drawer -->
+  <div class="drawer-backdrop" id="editorBackdrop" role="dialog" aria-modal="true" aria-labelledby="editorTitle" aria-hidden="true">
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <div class="drawer-title-wrap">
+          <h2 id="editorTitle">Template Name</h2>
+          <span class="mono control-value" id="editorDims">1080x1350</span>
+        </div>
+        <button type="button" class="btn btn-sm" id="closeEditorBtn" aria-label="Close editor">Close (Esc)</button>
+      </div>
+
+      <div class="drawer-preview-pane">
+        <div class="editor-canvas-frame" id="editorCanvasFrame" aria-label="Interactive mockup preview, drag to reposition artwork">
+          <canvas id="editorCanvas" width="960" height="720"></canvas>
+        </div>
+        <div class="editor-hint">Drag inside preview or use position buttons to nudge artwork.</div>
+      </div>
+
+      <div class="drawer-controls">
+        <div class="control-group" id="angleControlGroup" hidden>
+          <div class="control-head">
+            <span class="control-label">Studio angle</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Curated studio angle">
+            <button type="button" id="angleIsoBtn" aria-pressed="true">Isometric 3/4</button>
+            <button type="button" id="angleFrontBtn" aria-pressed="false">Front Studio</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="control-label">Object finish</span>
+            <span class="control-value mono" id="objectColorHex">#666E85</span>
+          </div>
+          <div class="swatch-grid" id="objectSwatches"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="control-label">Studio backdrop</span>
+            <span class="control-value mono" id="backdropColorHex">#F2F0EB</span>
+          </div>
+          <div class="swatch-grid" id="backdropSwatches"></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="control-label">Artwork fit</span>
+          </div>
+          <div class="segmented" role="group" aria-label="Artwork fit mode">
+            <button type="button" id="fitCoverBtn" aria-pressed="true">Cover</button>
+            <button type="button" id="fitContainBtn" aria-pressed="false">Contain</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="scaleSlider" class="control-label">Scale</label>
+            <span class="control-value mono" id="scaleValue">100%</span>
+          </div>
+          <div class="slider-row">
+            <button type="button" class="btn btn-sm btn-icon" id="scaleDownBtn" aria-label="Decrease scale">-</button>
+            <input type="range" id="scaleSlider" min="50" max="200" step="5" value="100" />
+            <button type="button" class="btn btn-sm btn-icon" id="scaleUpBtn" aria-label="Increase scale">+</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <span class="control-label">Position offset</span>
+            <span class="control-value mono" id="offsetValue">0%, 0%</span>
+          </div>
+          <div class="nudge-grid">
+            <button type="button" class="btn btn-sm" id="nudgeLeftBtn" aria-label="Move artwork left">Left</button>
+            <button type="button" class="btn btn-sm" id="nudgeUpBtn" aria-label="Move artwork up">Up</button>
+            <button type="button" class="btn btn-sm" id="nudgeDownBtn" aria-label="Move artwork down">Down</button>
+            <button type="button" class="btn btn-sm" id="nudgeRightBtn" aria-label="Move artwork right">Right</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="centerOffsetBtn">Center</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-head">
+            <label for="shadowSlider" class="control-label">Shadow intensity</label>
+            <span class="control-value mono" id="shadowValue">75%</span>
+          </div>
+          <div class="slider-row">
+            <input type="range" id="shadowSlider" min="0" max="100" step="5" value="75" />
+          </div>
+        </div>
+
+        <div class="drawer-footer-actions">
+          <div class="export-grid">
+            <label class="sr-only" for="exportFormatSelect">File format</label>
+            <select id="exportFormatSelect" class="select-input">
+              <option value="png">PNG</option>
+              <option value="webp">WebP</option>
+            </select>
+            <label class="sr-only" for="exportScaleSelect">Resolution scale</label>
+            <select id="exportScaleSelect" class="select-input">
+              <option value="1">1x Standard</option>
+              <option value="2" selected>2x Retina</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary" id="exportSingleBtn">Export PNG 2x</button>
+          <button type="button" class="btn btn-ghost" id="resetTemplateBtn">Reset template</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span>zmock-up interactive 3D-angled studio UI/UX mockup prototype (Swiss Editorial Gallery). 100% client-side HTML5 Canvas 2D with transparent PNG cutout export.</span>
+      <div class="proto-controls" aria-label="Prototype state inspection controls">
+        <span class="mono" style="font-size: 0.75rem;">Inspect state:</span>
+        <button type="button" class="btn btn-sm" id="protoEmptyBtn">Empty first-run</button>
+        <button type="button" class="btn btn-sm" id="protoErrorBtn">Validation error</button>
+        <button type="button" class="btn btn-sm" id="protoLoadingBtn">Loading state</button>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const OBJECT_SWATCHES = [
+        { name: 'Titanium Slate', hex: '#68708A' },
+        { name: 'Matte Obsidian', hex: '#181A1F' },
+        { name: 'Chalk White', hex: '#F5F4F0' },
+        { name: 'Titanium Silver', hex: '#D4D7DC' },
+        { name: 'Warm Sand', hex: '#DDD5C7' },
+        { name: 'Cobalt Blue', hex: '#1D4ED8' }
+      ];
+
+      const BACKDROP_SWATCHES = [
+        { name: 'Warm Paper', hex: '#F2F0EB' },
+        { name: 'Pure White', hex: '#FFFFFF' },
+        { name: 'Concrete', hex: '#D9D7D0' },
+        { name: 'Obsidian', hex: '#1E2228' },
+        { name: 'Transparent', hex: 'transparent' }
+      ];
+
+      const TEMPLATES = [
+        { id: 'phone-16', name: 'Smartphone Isometric 3/4', category: 'devices', dims: '1080x1350', w: 1080, h: 1350, defaultColor: '#68708A', surface: 'gloss', angles: ['isometric', 'front'], defaultFit: 'cover' },
+        { id: 'laptop-pro', name: 'Laptop Studio Desk', category: 'devices', dims: '1440x900', w: 1440, h: 900, defaultColor: '#D4D7DC', surface: 'gloss', angles: ['front'], defaultFit: 'cover' },
+        { id: 'tablet-slate', name: 'Tablet Isometric Floating', category: 'devices', dims: '1200x900', w: 1200, h: 900, defaultColor: '#68708A', surface: 'gloss', angles: ['isometric'], defaultFit: 'cover' },
+        { id: 'browser-frame', name: 'Desktop Browser Frame', category: 'devices', dims: '1440x900', w: 1440, h: 900, defaultColor: '#FFFFFF', surface: 'matte', angles: ['front'], defaultFit: 'cover' },
+        { id: 'poster-frame', name: 'Gallery Framed Poster', category: 'print', dims: '1080x1350', w: 1080, h: 1350, defaultColor: '#181A1F', surface: 'paper', angles: ['front'], defaultFit: 'cover' },
+        { id: 'flyer-a4', name: 'A4 Editorial Sheet', category: 'print', dims: '1080x1350', w: 1080, h: 1350, defaultColor: '#F5F4F0', surface: 'paper', angles: ['isometric'], defaultFit: 'cover' },
+        { id: 'book-hardcover', name: 'Hardcover Monograph', category: 'print', dims: '1200x1200', w: 1200, h: 1200, defaultColor: '#1D4ED8', surface: 'paper', angles: ['isometric'], defaultFit: 'cover' },
+        { id: 'card-stack', name: 'Business Card Pair', category: 'print', dims: '1200x900', w: 1200, h: 900, defaultColor: '#181A1F', surface: 'paper', angles: ['isometric'], defaultFit: 'cover' },
+        { id: 'tee-heavy', name: 'Heavyweight Cotton Tee', category: 'merch', dims: '1080x1350', w: 1080, h: 1350, defaultColor: '#F5F4F0', surface: 'fabric', angles: ['front'], defaultFit: 'contain' },
+        { id: 'tote-canvas', name: 'Natural Canvas Tote', category: 'merch', dims: '1080x1350', w: 1080, h: 1350, defaultColor: '#DDD5C7', surface: 'fabric', angles: ['front'], defaultFit: 'contain' },
+        { id: 'mug-ceramic', name: 'Matte Ceramic Mug', category: 'merch', dims: '1200x1200', w: 1200, h: 1200, defaultColor: '#F5F4F0', surface: 'ceramic', angles: ['isometric'], defaultFit: 'contain' },
+        { id: 'box-minimal', name: 'Tuck Packaging Box', category: 'merch', dims: '1200x1200', w: 1200, h: 1200, defaultColor: '#DDD5C7', surface: 'matte', angles: ['isometric'], defaultFit: 'contain' }
+      ];
+
+      const state = {
+        theme: localStorage.getItem('zmockup-theme') || 'light',
+        category: 'all',
+        globalBackdrop: '#F2F0EB',
+        sourceImage: null,
+        sourceName: 'swiss-exhibition.sample',
+        sourceDims: '1200x1500',
+        activeSample: 'swiss',
+        selectedIds: new Set(),
+        activeEditorId: null,
+        lastTriggerEl: null,
+        customizations: {}
+      };
+
+      function getDefaultCustom(tpl) {
+        return {
+          angle: tpl.angles[0],
+          objectColor: tpl.defaultColor,
+          backdropColor: state.globalBackdrop,
+          fit: tpl.defaultFit || 'cover',
+          scale: 1,
+          offsetX: 0,
+          offsetY: 0,
+          shadowIntensity: 0.75
+        };
+      }
+
+      function getCustom(id) {
+        const tpl = TEMPLATES.find(t => t.id === id);
+        if (!state.customizations[id]) {
+          state.customizations[id] = getDefaultCustom(tpl);
+        }
+        return state.customizations[id];
+      }
+
+      /* Procedural Sample Artwork Generators */
+      function createSampleCanvas(kind) {
+        const c = document.createElement('canvas');
+        if (kind === 'ui') {
+          c.width = 1440;
+          c.height = 960;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#F7F7F5';
+          ctx.fillRect(0, 0, c.width, c.height);
+          // Sidebar
+          ctx.fillStyle = '#111318';
+          ctx.fillRect(0, 0, 260, c.height);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '600 26px sans-serif';
+          ctx.fillText('MERIDIAN', 36, 68);
+          ctx.fillStyle = '#3B82F6';
+          ctx.fillRect(36, 118, 188, 42);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '500 18px sans-serif';
+          ctx.fillText('Releases', 56, 145);
+          ctx.fillStyle = '#8F96A3';
+          ['Deployments', 'Environments', 'Audit Log', 'Settings'].forEach((t, i) => {
+            ctx.fillText(t, 56, 206 + i * 52);
+          });
+          // Header
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(260, 0, c.width - 260, 96);
+          ctx.fillStyle = '#E5E7EB';
+          ctx.fillRect(260, 95, c.width - 260, 1);
+          ctx.fillStyle = '#111318';
+          ctx.font = '600 30px sans-serif';
+          ctx.fillText('Production Queue', 310, 58);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.fillRect(1180, 26, 200, 44);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = '600 17px sans-serif';
+          ctx.fillText('Promote build', 1222, 54);
+          // Main grid cards
+          const rows = [
+            ['v4.18.2', 'eu-central-1', 'Active', '#15803D'],
+            ['v4.18.1', 'us-east-1', 'Verified', '#1D4ED8'],
+            ['v4.17.9', 'ap-southeast-1', 'Standby', '#52555C'],
+            ['v4.17.8', 'us-west-2', 'Archived', '#52555C']
+          ];
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(310, 140, 1070, 320);
+          ctx.strokeStyle = '#E2DFD7';
+          ctx.lineWidth = 2;
+          ctx.strokeRect(310, 140, 1070, 320);
+          // Minimal bar chart inside
+          const heights = [120, 175, 140, 210, 195, 240, 225, 180, 250, 215, 235, 260];
+          heights.forEach((h, i) => {
+            ctx.fillStyle = i === 11 ? '#1D4ED8' : '#181A1F';
+            ctx.fillRect(360 + i * 82, 420 - h, 46, h);
+          });
+          // Table rows
+          rows.forEach((r, i) => {
+            const y = 500 + i * 96;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(310, y, 1070, 78);
+            ctx.strokeStyle = '#E2DFD7';
+            ctx.strokeRect(310, y, 1070, 78);
+            ctx.fillStyle = '#111318';
+            ctx.font = '600 22px monospace';
+            ctx.fillText(r[0], 346, y + 48);
+            ctx.fillStyle = '#52555C';
+            ctx.font = '400 20px monospace';
+            ctx.fillText(r[1], 590, y + 48);
+            ctx.fillStyle = r[3];
+            ctx.font = '600 18px sans-serif';
+            ctx.fillText(r[2], 1220, y + 47);
+          });
+        } else if (kind === 'emblem') {
+          c.width = 1200;
+          c.height = 1200;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#141518';
+          ctx.fillRect(0, 0, 1200, 1200);
+          ctx.strokeStyle = '#F2EFE9';
+          ctx.lineWidth = 10;
+          ctx.strokeRect(110, 110, 980, 980);
+          ctx.beginPath();
+          ctx.arc(600, 520, 210, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = '#D94E2A';
+          ctx.beginPath();
+          ctx.arc(600, 520, 120, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#141518';
+          ctx.fillRect(584, 340, 32, 360);
+          ctx.fillStyle = '#F2EFE9';
+          ctx.textAlign = 'center';
+          ctx.font = '700 84px sans-serif';
+          ctx.fillText('KILN & CO.', 600, 865);
+          ctx.font = '500 28px monospace';
+          ctx.fillStyle = '#A0A6B0';
+          ctx.fillText('SMALL BATCH ROASTERY / ZURICH', 600, 930);
+        } else {
+          // Swiss Exhibition Poster
+          c.width = 1200;
+          c.height = 1500;
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#F3EFE6';
+          ctx.fillRect(0, 0, 1200, 1500);
+          // Bold architectural blocks
+          ctx.fillStyle = '#D9381E';
+          ctx.beginPath();
+          ctx.arc(760, 560, 360, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#121316';
+          ctx.fillRect(90, 560, 670, 520);
+          ctx.fillStyle = '#1D4ED8';
+          ctx.fillRect(760, 760, 350, 320);
+          // Grid hairlines
+          ctx.strokeStyle = 'rgba(18,19,22,0.18)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(90, 90); ctx.lineTo(1110, 90);
+          ctx.moveTo(90, 1140); ctx.lineTo(1110, 1140);
+          ctx.stroke();
+          // Swiss Typography
+          ctx.fillStyle = '#121316';
+          ctx.font = '700 132px sans-serif';
+          ctx.fillText('FORM', 84, 240);
+          ctx.fillText('& GRID', 84, 372);
+          ctx.fillStyle = '#F3EFE6';
+          ctx.font = '600 34px monospace';
+          ctx.fillText('KUNSTHALLE BASEL', 132, 636);
+          ctx.fillText('14.09 / 28.11.2026', 132, 690);
+          ctx.fillStyle = '#121316';
+          ctx.font = '600 32px sans-serif';
+          ctx.fillText('International Graphic Systems', 90, 1220);
+          ctx.font = '400 26px monospace';
+          ctx.fillStyle = '#52555C';
+          ctx.fillText('ARCHIVE EDITION NO. 14 / OFFSET LITHOGRAPH', 90, 1278);
+        }
+        return c;
+      }
+
+      /* Canvas 2D Helpers */
+      function roundRectPath(ctx, x, y, w, h, r) {
+        const rr = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + rr, y);
+        ctx.arcTo(x + w, y, x + w, y + h, rr);
+        ctx.arcTo(x + w, y + h, x, y + h, rr);
+        ctx.arcTo(x, y + h, x, y, rr);
+        ctx.arcTo(x, y, x + w, y, rr);
+        ctx.closePath();
+      }
+
+      function shadeHex(hex, amount) {
+        if (!hex || !hex.startsWith('#') || hex.length !== 7) return '#888888';
+        let r = parseInt(hex.slice(1, 3), 16);
+        let g = parseInt(hex.slice(3, 5), 16);
+        let b = parseInt(hex.slice(5, 7), 16);
+        r = Math.max(0, Math.min(255, Math.round(r + amount)));
+        g = Math.max(0, Math.min(255, Math.round(g + amount)));
+        b = Math.max(0, Math.min(255, Math.round(b + amount)));
+        return '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      }
+
+      function isDarkColor(hex) {
+        if (!hex || !hex.startsWith('#') || hex.length !== 7) return false;
+        const r = parseInt(hex.slice(1, 3), 16);
+        const g = parseInt(hex.slice(3, 5), 16);
+        const b = parseInt(hex.slice(5, 7), 16);
+        return (r * 0.299 + g * 0.587 + b * 0.114) < 135;
+      }
+
+      /* Prepare Artwork Canvas respecting Fit, Scale, Offset */
+      function buildPreparedArtwork(source, targetW, targetH, custom) {
+        const c = document.createElement('canvas');
+        c.width = Math.max(2, Math.round(targetW));
+        c.height = Math.max(2, Math.round(targetH));
+        const ctx = c.getContext('2d');
+
+        if (!source) {
+          // Honest empty wireframe target
+          ctx.fillStyle = '#ECEAE4';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.strokeStyle = '#9C9A92';
+          ctx.lineWidth = Math.max(1.5, c.width * 0.004);
+          ctx.setLineDash([Math.max(6, c.width * 0.025), Math.max(4, c.width * 0.018)]);
+          ctx.strokeRect(c.width * 0.06, c.height * 0.06, c.width * 0.88, c.height * 0.88);
+          ctx.setLineDash([]);
+          ctx.beginPath();
+          ctx.moveTo(c.width * 0.06, c.height * 0.06);
+          ctx.lineTo(c.width * 0.94, c.height * 0.94);
+          ctx.moveTo(c.width * 0.94, c.height * 0.06);
+          ctx.lineTo(c.width * 0.06, c.height * 0.94);
+          ctx.strokeStyle = 'rgba(156,154,146,0.35)';
+          ctx.stroke();
+          ctx.fillStyle = '#52555C';
+          ctx.font = `500 ${Math.max(11, Math.round(c.width * 0.055))}px "IBM Plex Mono", monospace`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('DROP DESIGN', c.width / 2, c.height / 2);
+          return c;
+        }
+
+        const sw = source.naturalWidth || source.width;
+        const sh = source.naturalHeight || source.height;
+        const srcRatio = sw / sh;
+        const dstRatio = c.width / c.height;
+        let drawW, drawH;
+        if (custom.fit === 'cover') {
+          if (srcRatio > dstRatio) {
+            drawH = c.height;
+            drawW = drawH * srcRatio;
+          } else {
+            drawW = c.width;
+            drawH = drawW / srcRatio;
+          }
+        } else {
+          if (srcRatio > dstRatio) {
+            drawW = c.width;
+            drawH = drawW / srcRatio;
+          } else {
+            drawH = c.height;
+            drawW = drawH * srcRatio;
+          }
+        }
+        drawW *= custom.scale;
+        drawH *= custom.scale;
+        const dx = (c.width - drawW) / 2 + custom.offsetX * c.width;
+        const dy = (c.height - drawH) / 2 + custom.offsetY * c.height;
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(source, dx, dy, drawW, drawH);
+        return c;
+      }
+
+      /* 4-Point Perspective Mesh Subdivision Warp */
+      function drawPerspectiveQuad(ctx, img, pts, segs = 10) {
+        const [p0, p1, p2, p3] = pts;
+        const iw = img.width;
+        const ih = img.height;
+
+        function bilerp(u, v) {
+          const topX = p0.x + (p1.x - p0.x) * u;
+          const topY = p0.y + (p1.y - p0.y) * u;
+          const botX = p3.x + (p2.x - p3.x) * u;
+          const botY = p3.y + (p2.y - p3.y) * u;
+          return {
+            x: topX + (botX - topX) * v,
+            y: topY + (botY - topY) * v
+          };
+        }
+
+        function drawTri(s0, s1, s2, d0, d1, d2) {
+          // Expand destination clip 0.75px outward from centroid to prevent subpixel seam lines
+          const cx = (d0.x + d1.x + d2.x) / 3;
+          const cy = (d0.y + d1.y + d2.y) / 3;
+          const expand = p => {
+            const dx = p.x - cx, dy = p.y - cy;
+            const len = Math.hypot(dx, dy) || 1;
+            return { x: p.x + (dx / len) * 0.75, y: p.y + (dy / len) * 0.75 };
+          };
+          const e0 = expand(d0), e1 = expand(d1), e2 = expand(d2);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(e0.x, e0.y);
+          ctx.lineTo(e1.x, e1.y);
+          ctx.lineTo(e2.x, e2.y);
+          ctx.closePath();
+          ctx.clip();
+
+          const denom = (s0.x - s2.x) * (s1.y - s2.y) - (s1.x - s2.x) * (s0.y - s2.y);
+          if (Math.abs(denom) < 1e-6) {
+            ctx.restore();
+            return;
+          }
+          const a = ((d0.x - d2.x) * (s1.y - s2.y) - (d1.x - d2.x) * (s0.y - s2.y)) / denom;
+          const b = ((d1.x - d2.x) * (s0.x - s2.x) - (d0.x - d2.x) * (s1.x - s2.x)) / denom;
+          const c = d0.x - a * s0.x - b * s0.y;
+          const d = ((d0.y - d2.y) * (s1.y - s2.y) - (d1.y - d2.y) * (s0.y - s2.y)) / denom;
+          const e = ((d1.y - d2.y) * (s0.x - s2.x) - (d0.y - d2.y) * (s1.x - s2.x)) / denom;
+          const f = d0.y - d * s0.x - e * s0.y;
+          ctx.transform(a, d, b, e, c, f);
+          ctx.drawImage(img, 0, 0);
+          ctx.restore();
+        }
+
+        for (let y = 0; y < segs; y++) {
+          for (let x = 0; x < segs; x++) {
+            const u0 = x / segs, u1 = (x + 1) / segs;
+            const v0 = y / segs, v1 = (y + 1) / segs;
+            const d00 = bilerp(u0, v0), d10 = bilerp(u1, v0), d11 = bilerp(u1, v1), d01 = bilerp(u0, v1);
+            const s00 = { x: u0 * iw, y: v0 * ih };
+            const s10 = { x: u1 * iw, y: v0 * ih };
+            const s11 = { x: u1 * iw, y: v1 * ih };
+            const s01 = { x: u0 * iw, y: v1 * ih };
+            drawTri(s00, s10, s11, d00, d10, d11);
+            drawTri(s00, s11, s01, d00, d11, d01);
+          }
+        }
+      }
+
+      /* Map (u, v) in [0..1] onto a 4-point quad */
+      function mapQuad(quad, u, v) {
+        const [p0, p1, p2, p3] = quad;
+        const tx = p0.x + (p1.x - p0.x) * u;
+        const ty = p0.y + (p1.y - p0.y) * u;
+        const bx = p3.x + (p2.x - p3.x) * u;
+        const by = p3.y + (p2.y - p3.y) * u;
+        return { x: tx + (bx - tx) * v, y: ty + (by - ty) * v };
+      }
+
+      /* Trace a smooth rounded rectangle projected through a 4-point perspective quad */
+      function tracePerspectiveRoundedRect(ctx, quad, rx = 0.12, ry = 0.06, segs = 10) {
+        const pts = [];
+        const addArc = (cu, cv, a0, a1) => {
+          for (let i = 0; i <= segs; i++) {
+            const a = a0 + (a1 - a0) * (i / segs);
+            pts.push(mapQuad(quad, cu + Math.cos(a) * rx, cv + Math.sin(a) * ry));
+          }
+        };
+        addArc(1 - rx, ry, -Math.PI / 2, 0);
+        addArc(1 - rx, 1 - ry, 0, Math.PI / 2);
+        addArc(rx, 1 - ry, Math.PI / 2, Math.PI);
+        addArc(rx, ry, Math.PI, Math.PI * 1.5);
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+        ctx.closePath();
+      }
+
+      function insetQuad(quad, ux, uy) {
+        return [
+          mapQuad(quad, ux, uy),
+          mapQuad(quad, 1 - ux, uy),
+          mapQuad(quad, 1 - ux, 1 - uy),
+          mapQuad(quad, ux, 1 - uy)
+        ];
+      }
+
+      function shiftQuad(quad, dx, dy) {
+        return quad.map(p => ({ x: p.x + dx, y: p.y + dy }));
+      }
+
+      /* Unified Studio Canvas 2D Mockup Renderer (All 12 Templates) */
+      function renderMockup(canvas, templateId, customOverride) {
+        const tpl = TEMPLATES.find(t => t.id === templateId);
+        const custom = customOverride || getCustom(templateId);
+        const ctx = canvas.getContext('2d');
+        const W = canvas.width;
+        const H = canvas.height;
+        const sh = custom.shadowIntensity;
+        const obj = custom.objectColor;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // 1. Backdrop Pass
+        if (custom.backdropColor === 'transparent') {
+          if (canvas.dataset.showChecker !== 'false') {
+            const sz = Math.max(10, Math.round(W * 0.028));
+            for (let y = 0; y < H; y += sz) {
+              for (let x = 0; x < W; x += sz) {
+                ctx.fillStyle = ((x / sz + y / sz) % 2 === 0) ? '#E3E3E3' : '#FFFFFF';
+                ctx.fillRect(x, y, sz, sz);
+              }
+            }
+          }
+        } else {
+          ctx.fillStyle = custom.backdropColor;
+          ctx.fillRect(0, 0, W, H);
+          const grad = ctx.createRadialGradient(W * 0.5, H * 0.42, W * 0.08, W * 0.5, H * 0.5, W * 0.72);
+          grad.addColorStop(0, 'rgba(255,255,255,0.06)');
+          grad.addColorStop(1, 'rgba(0,0,0,0.06)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        // Helper for subtle studio drop shadow
+        function applyShadow(blur, ox, oy, alpha) {
+          ctx.shadowColor = `rgba(12, 14, 18, ${(alpha * sh).toFixed(3)})`;
+          ctx.shadowBlur = blur;
+          ctx.shadowOffsetX = ox;
+          ctx.shadowOffsetY = oy;
+        }
+        function clearShadow() {
+          ctx.shadowColor = 'transparent';
+          ctx.shadowBlur = 0;
+          ctx.shadowOffsetX = 0;
+          ctx.shadowOffsetY = 0;
+        }
+
+        // 2-5. Template-Specific Studio Geometry + Artwork Projection + Surface Realism
+        switch (templateId) {
+          case 'phone-16': {
+            if (custom.angle === 'front') {
+              const ph = H * 0.80;
+              const pw = ph * 0.485;
+              const px = (W - pw) / 2;
+              const py = (H - ph) / 2;
+              const br = pw * 0.145;
+
+              ctx.save();
+              applyShadow(W * 0.055, 0, H * 0.032, 0.28);
+              roundRectPath(ctx, px, py, pw, ph, br);
+              ctx.fillStyle = obj;
+              ctx.fill();
+              clearShadow();
+              ctx.lineWidth = Math.max(1.5, W * 0.004);
+              ctx.strokeStyle = shadeHex(obj, isDarkColor(obj) ? 45 : -35);
+              ctx.stroke();
+
+              const pad = pw * 0.045;
+              const sx = px + pad, sy = py + pad, sw = pw - pad * 2, shh = ph - pad * 2;
+              const sr = br - pad * 0.8;
+              const art = buildPreparedArtwork(state.sourceImage, sw, shh, custom);
+              ctx.save();
+              roundRectPath(ctx, sx, sy, sw, shh, sr);
+              ctx.clip();
+              ctx.drawImage(art, sx, sy, sw, shh);
+              // Punch-hole camera
+              ctx.fillStyle = '#0D0E12';
+              ctx.beginPath();
+              ctx.arc(px + pw * 0.5, sy + shh * 0.035, pw * 0.024, 0, Math.PI * 2);
+              ctx.fill();
+              const sheen = ctx.createLinearGradient(sx, sy, sx + sw, sy + shh * 0.7);
+              sheen.addColorStop(0, `rgba(255,255,255,${(0.14 * sh).toFixed(3)})`);
+              sheen.addColorStop(0.45, 'rgba(255,255,255,0)');
+              ctx.globalCompositeOperation = 'screen';
+              ctx.fillStyle = sheen;
+              ctx.fillRect(sx, sy, sw, shh);
+              ctx.restore();
+              ctx.restore();
+              break;
+            }
+
+            // Mockuuups-style Isometric 3/4 Extruded Smartphone
+            const frontOuter = [
+              { x: W * 0.46, y: H * 0.075 },
+              { x: W * 0.81, y: H * 0.075 },
+              { x: W * 0.52, y: H * 0.865 },
+              { x: W * 0.16, y: H * 0.865 }
+            ];
+            const ex = W * 0.028;
+            const ey = H * 0.042;
+            const backOuter = shiftQuad(frontOuter, ex, ey);
+
+            ctx.save();
+            // Ground/ambient shadow on back extrusion
+            if (sh > 0.01) {
+              applyShadow(W * 0.055, W * 0.012, H * 0.036, 0.28);
+              tracePerspectiveRoundedRect(ctx, backOuter, 0.135, 0.068, 12);
+              ctx.fillStyle = shadeHex(obj, -32);
+              ctx.fill();
+              clearShadow();
+            }
+
+            // Smooth stepped metallic chassis extrusion (back to front)
+            const steps = 14;
+            for (let i = steps; i >= 1; i--) {
+              const t = i / steps;
+              const q = shiftQuad(frontOuter, ex * t, ey * t);
+              tracePerspectiveRoundedRect(ctx, q, 0.135, 0.068, 12);
+              const metalGrad = ctx.createLinearGradient(q[3].x, q[3].y, q[1].x, q[1].y);
+              const lightShift = i === steps ? -34 : (i < 4 ? 26 : -6);
+              metalGrad.addColorStop(0, shadeHex(obj, lightShift - 18));
+              metalGrad.addColorStop(0.42, shadeHex(obj, lightShift + 18));
+              metalGrad.addColorStop(0.74, shadeHex(obj, lightShift - 12));
+              metalGrad.addColorStop(1, shadeHex(obj, lightShift + 24));
+              ctx.fillStyle = metalGrad;
+              ctx.fill();
+            }
+
+            // Extruded chassis outline highlight
+            tracePerspectiveRoundedRect(ctx, backOuter, 0.135, 0.068, 12);
+            ctx.strokeStyle = shadeHex(obj, -44);
+            ctx.lineWidth = Math.max(1, W * 0.0022);
+            ctx.stroke();
+
+            // Hardware micro-details on right metallic edge (Volume & Power buttons)
+            function drawSideButton(v0, v1) {
+              const a = mapQuad(frontOuter, 1.0, v0);
+              const b = mapQuad(frontOuter, 1.0, v1);
+              const ax = a.x + ex * 0.56, ay = a.y + ey * 0.56;
+              const bx = b.x + ex * 0.56, by = b.y + ey * 0.56;
+              ctx.save();
+              ctx.strokeStyle = shadeHex(obj, -48);
+              ctx.lineWidth = Math.max(4.5, W * 0.0115);
+              ctx.lineCap = 'round';
+              ctx.beginPath();
+              ctx.moveTo(ax, ay);
+              ctx.lineTo(bx, by);
+              ctx.stroke();
+
+              ctx.strokeStyle = shadeHex(obj, 24);
+              ctx.lineWidth = Math.max(2.6, W * 0.0068);
+              ctx.beginPath();
+              ctx.moveTo(ax - ex * 0.04, ay - ey * 0.04);
+              ctx.lineTo(bx - ex * 0.04, by - ey * 0.04);
+              ctx.stroke();
+              ctx.restore();
+            }
+            drawSideButton(0.20, 0.34); // Volume rocker
+            drawSideButton(0.40, 0.50); // Power key
+
+            // Hardware micro-details on bottom rim (SIM pin, USB-C port, Speaker slot)
+            const botL = mapQuad(frontOuter, 0.18, 1.0);
+            const botR = mapQuad(frontOuter, 0.82, 1.0);
+            const rimPt = u => ({
+              x: botL.x + (botR.x - botL.x) * u + ex * 0.52,
+              y: botL.y + (botR.y - botL.y) * u + ey * 0.52
+            });
+            // USB-C dark port
+            const usb0 = rimPt(0.42), usb1 = rimPt(0.56);
+            ctx.save();
+            ctx.strokeStyle = '#181A20';
+            ctx.lineWidth = Math.max(4, W * 0.011);
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(usb0.x, usb0.y);
+            ctx.lineTo(usb1.x, usb1.y);
+            ctx.stroke();
+            // Speaker grille cutout
+            const sp0 = rimPt(0.66), sp1 = rimPt(0.84);
+            ctx.lineWidth = Math.max(2.4, W * 0.0062);
+            ctx.beginPath();
+            ctx.moveTo(sp0.x, sp0.y);
+            ctx.lineTo(sp1.x, sp1.y);
+            ctx.stroke();
+            // SIM mic pinhole
+            const pin = rimPt(0.24);
+            ctx.fillStyle = '#181A20';
+            ctx.beginPath();
+            ctx.arc(pin.x, pin.y, Math.max(1.4, W * 0.0032), 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // Front sleek black glass bezel
+            tracePerspectiveRoundedRect(ctx, frontOuter, 0.135, 0.068, 12);
+            ctx.fillStyle = '#0D0E12';
+            ctx.fill();
+            ctx.strokeStyle = shadeHex(obj, 36);
+            ctx.lineWidth = Math.max(1.2, W * 0.0028);
+            ctx.stroke();
+
+            // Inner rounded perspective display screen
+            const screenQuad = insetQuad(frontOuter, 0.036, 0.018);
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.62, H * 0.92, custom);
+            ctx.save();
+            tracePerspectiveRoundedRect(ctx, screenQuad, 0.115, 0.056, 12);
+            ctx.clip();
+            drawPerspectiveQuad(ctx, art, screenQuad, 12);
+
+            // Centered punch-hole selfie camera (mapped into perspective)
+            const camPt = mapQuad(screenQuad, 0.5, 0.034);
+            ctx.fillStyle = '#0B0C10';
+            ctx.beginPath();
+            ctx.ellipse(camPt.x, camPt.y, Math.max(3, W * 0.0085), Math.max(2.4, H * 0.0072), -0.22, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Crisp diagonal studio glass reflection
+            const sheen = ctx.createLinearGradient(screenQuad[0].x, screenQuad[0].y, screenQuad[2].x, screenQuad[2].y);
+            sheen.addColorStop(0, `rgba(255,255,255,${(0.14 * sh).toFixed(3)})`);
+            sheen.addColorStop(0.38, 'rgba(255,255,255,0)');
+            sheen.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = sheen;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+            ctx.restore();
+            break;
+          }
+
+          case 'laptop-pro': {
+            const lw = W * 0.68;
+            const lh = lw * 0.63;
+            const lx = (W - lw) / 2;
+            const ly = H * 0.14;
+            const bezel = lw * 0.028;
+
+            // Ground shadow
+            ctx.save();
+            ctx.fillStyle = `rgba(12,14,18,${(0.2 * sh).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(W / 2, ly + lh + H * 0.055, lw * 0.56, H * 0.028, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Lid
+            applyShadow(W * 0.04, 0, H * 0.02, 0.22);
+            roundRectPath(ctx, lx, ly, lw, lh, lw * 0.028);
+            ctx.fillStyle = '#121417';
+            ctx.fill();
+            clearShadow();
+            ctx.strokeStyle = shadeHex(obj, -20);
+            ctx.lineWidth = Math.max(1.5, W * 0.003);
+            ctx.stroke();
+
+            // Screen
+            const sx = lx + bezel, sy = ly + bezel, sw = lw - bezel * 2, shh = lh - bezel * 2.3;
+            const art = buildPreparedArtwork(state.sourceImage, sw, shh, custom);
+            ctx.save();
+            roundRectPath(ctx, sx, sy, sw, shh, lw * 0.008);
+            ctx.clip();
+            ctx.drawImage(art, sx, sy, sw, shh);
+            const gloss = ctx.createLinearGradient(sx, sy, sx + sw * 0.8, sy + shh);
+            gloss.addColorStop(0, `rgba(255,255,255,${(0.11 * sh).toFixed(3)})`);
+            gloss.addColorStop(0.5, 'rgba(255,255,255,0)');
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = gloss;
+            ctx.fillRect(sx, sy, sw, shh);
+            ctx.restore();
+
+            // Aluminum base
+            const bw = lw * 1.16;
+            const bx = (W - bw) / 2;
+            const by = ly + lh;
+            const bh = H * 0.044;
+            const baseGrad = ctx.createLinearGradient(bx, by, bx + bw, by);
+            baseGrad.addColorStop(0, shadeHex(obj, -24));
+            baseGrad.addColorStop(0.2, obj);
+            baseGrad.addColorStop(0.8, obj);
+            baseGrad.addColorStop(1, shadeHex(obj, -28));
+            ctx.fillStyle = baseGrad;
+            roundRectPath(ctx, bx, by, bw, bh, bh * 0.35);
+            ctx.fill();
+            // Thumb notch
+            ctx.fillStyle = shadeHex(obj, -42);
+            roundRectPath(ctx, W / 2 - lw * 0.08, by, lw * 0.16, bh * 0.36, 4);
+            ctx.fill();
+            ctx.restore();
+            break;
+          }
+
+          case 'tablet-slate': {
+            const outer = [
+              { x: W * 0.19, y: H * 0.19 },
+              { x: W * 0.79, y: H * 0.12 },
+              { x: W * 0.83, y: H * 0.77 },
+              { x: W * 0.14, y: H * 0.83 }
+            ];
+            const inner = insetQuad(outer, 0.045, 0.055);
+            const tex = W * 0.018, tey = H * 0.028;
+            const back = shiftQuad(outer, tex, tey);
+
+            ctx.save();
+            if (sh > 0.01) {
+              applyShadow(W * 0.06, W * 0.014, H * 0.04, 0.28);
+              tracePerspectiveRoundedRect(ctx, back, 0.06, 0.075, 10);
+              ctx.fillStyle = shadeHex(obj, -32);
+              ctx.fill();
+              clearShadow();
+            }
+            for (let i = 10; i >= 1; i--) {
+              const t = i / 10;
+              tracePerspectiveRoundedRect(ctx, shiftQuad(outer, tex * t, tey * t), 0.06, 0.075, 10);
+              ctx.fillStyle = shadeHex(obj, i < 3 ? 20 : -14);
+              ctx.fill();
+            }
+            tracePerspectiveRoundedRect(ctx, outer, 0.06, 0.075, 10);
+            ctx.fillStyle = '#0D0E12';
+            ctx.fill();
+            ctx.strokeStyle = shadeHex(obj, 34);
+            ctx.lineWidth = Math.max(1.2, W * 0.0025);
+            ctx.stroke();
+
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.7, H * 0.6, custom);
+            ctx.save();
+            tracePerspectiveRoundedRect(ctx, inner, 0.04, 0.05, 10);
+            ctx.clip();
+            drawPerspectiveQuad(ctx, art, inner, 12);
+
+            const g = ctx.createLinearGradient(inner[0].x, inner[0].y, inner[2].x, inner[2].y);
+            g.addColorStop(0, `rgba(255,255,255,${(0.14 * sh).toFixed(3)})`);
+            g.addColorStop(0.5, 'rgba(255,255,255,0)');
+            ctx.globalCompositeOperation = 'screen';
+            ctx.fillStyle = g;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+            ctx.restore();
+            break;
+          }
+
+          case 'browser-frame': {
+            const bw = W * 0.82;
+            const bh = H * 0.76;
+            const bx = (W - bw) / 2;
+            const by = (H - bh) / 2;
+            const barH = Math.max(24, bh * 0.095);
+            const darkBar = isDarkColor(obj);
+
+            ctx.save();
+            applyShadow(W * 0.05, 0, H * 0.032, 0.24);
+            roundRectPath(ctx, bx, by, bw, bh, W * 0.012);
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            ctx.save();
+            roundRectPath(ctx, bx, by, bw, bh, W * 0.012);
+            ctx.clip();
+            // Toolbar
+            ctx.fillStyle = obj;
+            ctx.fillRect(bx, by, bw, barH);
+            ctx.fillStyle = darkBar ? 'rgba(255,255,255,0.12)' : 'rgba(17,18,20,0.10)';
+            ctx.fillRect(bx, by + barH - 1, bw, 1);
+
+            // Minimal square architectural window dots
+            const dotY = by + barH / 2;
+            const dotR = Math.max(2.5, barH * 0.13);
+            [0, 1, 2].forEach(i => {
+              ctx.fillStyle = darkBar ? 'rgba(255,255,255,0.35)' : 'rgba(17,18,20,0.28)';
+              ctx.beginPath();
+              ctx.arc(bx + barH * 0.55 + i * (dotR * 3.4), dotY, dotR, 0, Math.PI * 2);
+              ctx.fill();
+            });
+            // Address bar
+            ctx.fillStyle = darkBar ? 'rgba(255,255,255,0.08)' : 'rgba(17,18,20,0.05)';
+            roundRectPath(ctx, bx + bw * 0.26, by + barH * 0.22, bw * 0.48, barH * 0.56, 4);
+            ctx.fill();
+
+            const art = buildPreparedArtwork(state.sourceImage, bw, bh - barH, custom);
+            ctx.drawImage(art, bx, by + barH, bw, bh - barH);
+            ctx.restore();
+
+            roundRectPath(ctx, bx, by, bw, bh, W * 0.012);
+            ctx.strokeStyle = darkBar ? 'rgba(255,255,255,0.16)' : 'rgba(17,18,20,0.14)';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
+
+          case 'poster-frame': {
+            const fh = H * 0.80;
+            const fw = fh * 0.78;
+            const fx = (W - fw) / 2;
+            const fy = (H - fh) / 2;
+            const frameW = fw * 0.055;
+            const matPad = fw * 0.095;
+
+            ctx.save();
+            applyShadow(W * 0.055, W * 0.014, H * 0.036, 0.30);
+            ctx.fillStyle = obj;
+            ctx.fillRect(fx, fy, fw, fh);
+            clearShadow();
+
+            // Passe-partout mat
+            const mx = fx + frameW, my = fy + frameW, mw = fw - frameW * 2, mh = fh - frameW * 2;
+            ctx.fillStyle = '#F8F7F2';
+            ctx.fillRect(mx, my, mw, mh);
+
+            // Inner frame depth shadow
+            ctx.strokeStyle = `rgba(0,0,0,${(0.22 * sh).toFixed(3)})`;
+            ctx.lineWidth = Math.max(2, fw * 0.01);
+            ctx.strokeRect(mx, my, mw, mh);
+
+            // Artwork window
+            const ax = mx + matPad, ay = my + matPad, aw = mw - matPad * 2, ah = mh - matPad * 2;
+            const art = buildPreparedArtwork(state.sourceImage, aw, ah, custom);
+            ctx.drawImage(art, ax, ay, aw, ah);
+            // Cut bevel shadow on mat
+            ctx.strokeStyle = `rgba(0,0,0,${(0.18 * sh).toFixed(3)})`;
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(ax, ay, aw, ah);
+            ctx.restore();
+            break;
+          }
+
+          case 'flyer-a4': {
+            const quad = [
+              { x: W * 0.25, y: H * 0.13 },
+              { x: W * 0.73, y: H * 0.18 },
+              { x: W * 0.77, y: H * 0.88 },
+              { x: W * 0.22, y: H * 0.83 }
+            ];
+            ctx.save();
+            applyShadow(W * 0.055, W * 0.018, H * 0.036, 0.26);
+            ctx.beginPath();
+            ctx.moveTo(quad[0].x, quad[0].y);
+            quad.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.55, H * 0.72, custom);
+            drawPerspectiveQuad(ctx, art, quad, 10);
+
+            // Directional paper lighting pass
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(quad[0].x, quad[0].y);
+            quad.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.clip();
+            const shade = ctx.createLinearGradient(quad[0].x, quad[0].y, quad[2].x, quad[2].y);
+            shade.addColorStop(0, 'rgba(255,255,255,0.06)');
+            shade.addColorStop(0.65, 'rgba(0,0,0,0)');
+            shade.addColorStop(1, `rgba(0,0,0,${(0.16 * sh).toFixed(3)})`);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = shade;
+            ctx.fillRect(0, 0, W, H);
+            ctx.restore();
+            ctx.restore();
+            break;
+          }
+
+          case 'book-hardcover': {
+            const cover = [
+              { x: W * 0.26, y: H * 0.14 },
+              { x: W * 0.74, y: H * 0.17 },
+              { x: W * 0.74, y: H * 0.84 },
+              { x: W * 0.26, y: H * 0.87 }
+            ];
+            const spineW = W * 0.055;
+            ctx.save();
+            applyShadow(W * 0.06, W * 0.02, H * 0.04, 0.30);
+            // Book spine + pages block
+            ctx.beginPath();
+            ctx.moveTo(cover[0].x - spineW, cover[0].y + H * 0.02);
+            ctx.lineTo(cover[0].x, cover[0].y);
+            ctx.lineTo(cover[1].x, cover[1].y);
+            ctx.lineTo(cover[2].x, cover[2].y);
+            ctx.lineTo(cover[3].x, cover[3].y);
+            ctx.lineTo(cover[3].x - spineW, cover[3].y - H * 0.02);
+            ctx.closePath();
+            ctx.fillStyle = shadeHex(obj, -24);
+            ctx.fill();
+            clearShadow();
+
+            // Page block edge right
+            ctx.fillStyle = '#EAE6DC';
+            ctx.beginPath();
+            ctx.moveTo(cover[1].x, cover[1].y + H * 0.012);
+            ctx.lineTo(cover[1].x + W * 0.026, cover[1].y + H * 0.022);
+            ctx.lineTo(cover[2].x + W * 0.026, cover[2].y - H * 0.012);
+            ctx.lineTo(cover[2].x, cover[2].y - H * 0.008);
+            ctx.closePath();
+            ctx.fill();
+
+            // Cover fill & artwork
+            ctx.beginPath();
+            ctx.moveTo(cover[0].x, cover[0].y);
+            cover.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.5, H * 0.7, custom);
+            drawPerspectiveQuad(ctx, art, cover, 10);
+
+            // Spine hinge crease
+            const creaseX = cover[0].x + W * 0.032;
+            const creaseGrad = ctx.createLinearGradient(creaseX - W * 0.012, 0, creaseX + W * 0.016, 0);
+            creaseGrad.addColorStop(0, 'rgba(0,0,0,0)');
+            creaseGrad.addColorStop(0.45, `rgba(0,0,0,${(0.28 * sh).toFixed(3)})`);
+            creaseGrad.addColorStop(0.65, `rgba(255,255,255,${(0.18 * sh).toFixed(3)})`);
+            creaseGrad.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(cover[0].x, cover[0].y);
+            cover.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.clip();
+            ctx.fillStyle = creaseGrad;
+            ctx.fillRect(cover[0].x, cover[0].y, W * 0.08, H * 0.75);
+            ctx.restore();
+            ctx.restore();
+            break;
+          }
+
+          case 'card-stack': {
+            const backCard = [
+              { x: W * 0.30, y: H * 0.42 },
+              { x: W * 0.84, y: H * 0.34 },
+              { x: W * 0.88, y: H * 0.75 },
+              { x: W * 0.34, y: H * 0.84 }
+            ];
+            const frontCard = [
+              { x: W * 0.13, y: H * 0.22 },
+              { x: W * 0.67, y: H * 0.16 },
+              { x: W * 0.71, y: H * 0.57 },
+              { x: W * 0.17, y: H * 0.63 }
+            ];
+            ctx.save();
+            // Back tinted card
+            applyShadow(W * 0.045, W * 0.01, H * 0.028, 0.24);
+            ctx.beginPath();
+            ctx.moveTo(backCard[0].x, backCard[0].y);
+            backCard.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            // Front artwork card
+            applyShadow(W * 0.055, W * 0.014, H * 0.036, 0.28);
+            ctx.beginPath();
+            ctx.moveTo(frontCard[0].x, frontCard[0].y);
+            frontCard.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fill();
+            clearShadow();
+
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.56, H * 0.42, custom);
+            drawPerspectiveQuad(ctx, art, frontCard, 8);
+            ctx.restore();
+            break;
+          }
+
+          case 'tee-heavy': {
+            ctx.save();
+            const cx = W / 2;
+            const topY = H * 0.11;
+            const botY = H * 0.89;
+            const bodyW = W * 0.42;
+            const sleeveOut = W * 0.36;
+
+            function teePath() {
+              ctx.beginPath();
+              // Collar left to shoulder
+              ctx.moveTo(cx - bodyW * 0.26, topY);
+              ctx.quadraticCurveTo(cx, topY + H * 0.085, cx + bodyW * 0.26, topY);
+              // Right shoulder & sleeve
+              ctx.lineTo(cx + bodyW * 0.52, topY + H * 0.045);
+              ctx.lineTo(cx + sleeveOut, topY + H * 0.23);
+              ctx.lineTo(cx + sleeveOut * 0.74, topY + H * 0.33);
+              ctx.lineTo(cx + bodyW * 0.50, topY + H * 0.265);
+              // Right torso to hem
+              ctx.lineTo(cx + bodyW * 0.51, botY);
+              ctx.lineTo(cx - bodyW * 0.51, botY);
+              // Left torso & sleeve
+              ctx.lineTo(cx - bodyW * 0.50, topY + H * 0.265);
+              ctx.lineTo(cx - sleeveOut * 0.74, topY + H * 0.33);
+              ctx.lineTo(cx - sleeveOut, topY + H * 0.23);
+              ctx.lineTo(cx - bodyW * 0.52, topY + H * 0.045);
+              ctx.closePath();
+            }
+
+            applyShadow(W * 0.05, 0, H * 0.03, 0.22);
+            teePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            ctx.save();
+            teePath();
+            ctx.clip();
+
+            // Chest print zone
+            const pw = bodyW * 0.64;
+            const ph = (botY - topY) * 0.46;
+            const px = cx - pw / 2;
+            const py = topY + (botY - topY) * 0.22;
+            const art = buildPreparedArtwork(state.sourceImage, pw, ph, custom);
+            ctx.globalAlpha = 0.94;
+            ctx.drawImage(art, px, py, pw, ph);
+            ctx.globalAlpha = 1;
+
+            // Subtle fabric drape multiply shading
+            const drape = ctx.createLinearGradient(cx - sleeveOut, 0, cx + sleeveOut, 0);
+            drape.addColorStop(0, `rgba(0,0,0,${(0.16 * sh).toFixed(3)})`);
+            drape.addColorStop(0.24, 'rgba(0,0,0,0.02)');
+            drape.addColorStop(0.45, 'rgba(255,255,255,0.04)');
+            drape.addColorStop(0.68, `rgba(0,0,0,${(0.08 * sh).toFixed(3)})`);
+            drape.addColorStop(0.84, 'rgba(255,255,255,0.02)');
+            drape.addColorStop(1, `rgba(0,0,0,${(0.18 * sh).toFixed(3)})`);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = drape;
+            ctx.fillRect(0, 0, W, H);
+            ctx.globalCompositeOperation = 'source-over';
+
+            // Crew neck inner rib
+            ctx.beginPath();
+            ctx.moveTo(cx - bodyW * 0.26, topY);
+            ctx.quadraticCurveTo(cx, topY + H * 0.085, cx + bodyW * 0.26, topY);
+            ctx.strokeStyle = shadeHex(obj, isDarkColor(obj) ? 35 : -28);
+            ctx.lineWidth = Math.max(4, H * 0.015);
+            ctx.stroke();
+            ctx.restore();
+
+            teePath();
+            ctx.strokeStyle = shadeHex(obj, isDarkColor(obj) ? 28 : -22);
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
+
+          case 'tote-canvas': {
+            ctx.save();
+            const cx = W / 2;
+            const bw = W * 0.48;
+            const bh = H * 0.56;
+            const bx = cx - bw / 2;
+            const by = H * 0.34;
+
+            // Straps
+            ctx.strokeStyle = shadeHex(obj, -16);
+            ctx.lineWidth = Math.max(8, W * 0.028);
+            ctx.lineCap = 'butt';
+            ctx.beginPath();
+            ctx.moveTo(cx - bw * 0.26, by + 4);
+            ctx.bezierCurveTo(cx - bw * 0.26, H * 0.08, cx + bw * 0.26, H * 0.08, cx + bw * 0.26, by + 4);
+            ctx.stroke();
+
+            // Bag body
+            applyShadow(W * 0.05, 0, H * 0.032, 0.24);
+            ctx.beginPath();
+            ctx.moveTo(bx, by);
+            ctx.lineTo(bx + bw, by);
+            ctx.lineTo(bx + bw * 0.96, by + bh);
+            ctx.lineTo(bx + bw * 0.04, by + bh);
+            ctx.closePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            ctx.save();
+            ctx.clip();
+            // Print zone
+            const pw = bw * 0.64;
+            const ph = bh * 0.60;
+            const art = buildPreparedArtwork(state.sourceImage, pw, ph, custom);
+            ctx.globalAlpha = 0.94;
+            ctx.drawImage(art, cx - pw / 2, by + bh * 0.19, pw, ph);
+            ctx.globalAlpha = 1;
+
+            // Canvas drape shading
+            const g = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+            g.addColorStop(0, `rgba(0,0,0,${(0.14 * sh).toFixed(3)})`);
+            g.addColorStop(0.3, 'rgba(255,255,255,0.03)');
+            g.addColorStop(0.75, `rgba(0,0,0,${(0.06 * sh).toFixed(3)})`);
+            g.addColorStop(1, `rgba(0,0,0,${(0.16 * sh).toFixed(3)})`);
+            ctx.globalCompositeOperation = 'multiply';
+            ctx.fillStyle = g;
+            ctx.fillRect(bx, by, bw, bh);
+            ctx.globalCompositeOperation = 'source-over';
+
+            // Top stitched hem
+            ctx.strokeStyle = shadeHex(obj, isDarkColor(obj) ? 35 : -25);
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(bx, by + bh * 0.07);
+            ctx.lineTo(bx + bw, by + bh * 0.07);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+            ctx.restore();
+            break;
+          }
+
+          case 'mug-ceramic': {
+            ctx.save();
+            const mw = W * 0.42;
+            const mh = H * 0.58;
+            const mx = W * 0.25;
+            const my = (H - mh) / 2 + H * 0.02;
+
+            // Ground shadow
+            ctx.fillStyle = `rgba(12,14,18,${(0.22 * sh).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(mx + mw * 0.54, my + mh + H * 0.015, mw * 0.64, H * 0.04, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // D-Handle
+            ctx.strokeStyle = obj;
+            ctx.lineWidth = Math.max(10, mw * 0.105);
+            ctx.beginPath();
+            ctx.moveTo(mx + mw - 4, my + mh * 0.22);
+            ctx.bezierCurveTo(mx + mw + mw * 0.36, my + mh * 0.18, mx + mw + mw * 0.36, my + mh * 0.78, mx + mw - 4, my + mh * 0.74);
+            ctx.stroke();
+
+            // Mug cylinder silhouette
+            applyShadow(W * 0.04, 0, H * 0.025, 0.22);
+            roundRectPath(ctx, mx, my, mw, mh, mw * 0.07);
+            ctx.fillStyle = obj;
+            ctx.fill();
+            clearShadow();
+
+            // Cylindrical strip warp for artwork
+            ctx.save();
+            roundRectPath(ctx, mx, my, mw, mh, mw * 0.07);
+            ctx.clip();
+
+            const artW = mw * 0.84;
+            const artH = mh * 0.66;
+            const art = buildPreparedArtwork(state.sourceImage, artW, artH, custom);
+            const slices = 24;
+            const artX0 = mx + (mw - artW) / 2;
+            const artY0 = my + (mh - artH) / 2;
+            for (let i = 0; i < slices; i++) {
+              const t0 = i / slices;
+              const t1 = (i + 1) / slices;
+              const a0 = (t0 - 0.5) * Math.PI * 0.82;
+              const a1 = (t1 - 0.5) * Math.PI * 0.82;
+              const x0 = mx + mw / 2 + Math.sin(a0) * (mw * 0.46);
+              const x1 = mx + mw / 2 + Math.sin(a1) * (mw * 0.46);
+              const curveDrop = Math.cos((a0 + a1) / 2) * (mh * 0.025);
+              ctx.drawImage(
+                art,
+                t0 * art.width, 0, (t1 - t0) * art.width, art.height,
+                x0, artY0 + curveDrop - mh * 0.015, Math.max(1, x1 - x0 + 0.7), artH
+              );
+            }
+
+            // Cylindrical shading + specular highlight
+            const cyl = ctx.createLinearGradient(mx, 0, mx + mw, 0);
+            cyl.addColorStop(0, `rgba(0,0,0,${(0.28 * sh).toFixed(3)})`);
+            cyl.addColorStop(0.22, 'rgba(255,255,255,0)');
+            cyl.addColorStop(0.32, `rgba(255,255,255,${(0.22 * sh).toFixed(3)})`);
+            cyl.addColorStop(0.45, 'rgba(255,255,255,0)');
+            cyl.addColorStop(0.78, `rgba(0,0,0,${(0.12 * sh).toFixed(3)})`);
+            cyl.addColorStop(1, `rgba(0,0,0,${(0.32 * sh).toFixed(3)})`);
+            ctx.fillStyle = cyl;
+            ctx.fillRect(mx, my, mw, mh);
+            ctx.restore();
+
+            // Top rim highlight
+            ctx.strokeStyle = shadeHex(obj, isDarkColor(obj) ? 40 : -24);
+            ctx.lineWidth = 1.5;
+            roundRectPath(ctx, mx, my, mw, mh, mw * 0.07);
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
+
+          case 'box-minimal': {
+            // Isometric Tuck Packaging Box
+            const front = [
+              { x: W * 0.24, y: H * 0.24 },
+              { x: W * 0.62, y: H * 0.29 },
+              { x: W * 0.62, y: H * 0.85 },
+              { x: W * 0.24, y: H * 0.79 }
+            ];
+            const top = [
+              { x: W * 0.40, y: H * 0.14 },
+              { x: W * 0.77, y: H * 0.19 },
+              front[1],
+              front[0]
+            ];
+            const side = [
+              front[1],
+              top[1],
+              { x: W * 0.77, y: H * 0.74 },
+              front[2]
+            ];
+
+            ctx.save();
+            // Ground shadow
+            ctx.fillStyle = `rgba(12,14,18,${(0.22 * sh).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.moveTo(front[3].x, front[3].y);
+            ctx.lineTo(front[2].x, front[2].y);
+            ctx.lineTo(side[2].x + W * 0.05, side[2].y + H * 0.03);
+            ctx.lineTo(front[3].x + W * 0.06, front[3].y + H * 0.06);
+            ctx.closePath();
+            ctx.fill();
+
+            // Top panel
+            ctx.beginPath();
+            ctx.moveTo(top[0].x, top[0].y);
+            top.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = shadeHex(obj, 14);
+            ctx.fill();
+
+            // Right shaded panel
+            ctx.beginPath();
+            ctx.moveTo(side[0].x, side[0].y);
+            side.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = shadeHex(obj, -32);
+            ctx.fill();
+
+            // Front panel base + artwork
+            ctx.beginPath();
+            ctx.moveTo(front[0].x, front[0].y);
+            front.slice(1).forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.closePath();
+            ctx.fillStyle = obj;
+            ctx.fill();
+
+            const art = buildPreparedArtwork(state.sourceImage, W * 0.42, H * 0.56, custom);
+            drawPerspectiveQuad(ctx, art, front, 10);
+
+            // Crisp architectural fold seams
+            ctx.strokeStyle = `rgba(0,0,0,${(0.18 * sh).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(front[0].x, front[0].y); ctx.lineTo(front[1].x, front[1].y); ctx.lineTo(front[2].x, front[2].y);
+            ctx.moveTo(front[1].x, front[1].y); ctx.lineTo(top[1].x, top[1].y);
+            ctx.stroke();
+            ctx.restore();
+            break;
+          }
+        }
+      }
+
+      /* Build Grid DOM */
+      const catalogGrid = document.getElementById('catalogGrid');
+
+      function buildCatalog() {
+        catalogGrid.innerHTML = '';
+        const list = state.category === 'all'
+          ? TEMPLATES
+          : TEMPLATES.filter(t => t.category === state.category);
+
+        list.forEach(tpl => {
+          const cell = document.createElement('article');
+          cell.className = 'mockup-cell' + (state.selectedIds.has(tpl.id) ? ' is-selected' : '');
+          cell.dataset.id = tpl.id;
+
+          cell.innerHTML = `
+            <div class="mockup-stage">
+              <div class="cell-select-wrap">
+                <input type="checkbox" class="cell-checkbox" id="sel-${tpl.id}" aria-label="Select ${tpl.name} for ZIP export" ${state.selectedIds.has(tpl.id) ? 'checked' : ''} />
+              </div>
+              <button type="button" class="mockup-canvas-btn" data-open="${tpl.id}" aria-label="Customize ${tpl.name}">
+                <canvas width="640" height="480" data-canvas="${tpl.id}"></canvas>
+              </button>
+              <div class="cell-quick-actions">
+                <button type="button" class="btn btn-sm" data-open="${tpl.id}">Customize</button>
+                <button type="button" class="btn btn-sm btn-primary" data-dl="${tpl.id}" aria-label="Download ${tpl.name} as PNG">PNG</button>
+              </div>
+            </div>
+            <div class="mockup-meta">
+              <div class="mockup-title-group">
+                <h3 class="mockup-title">${tpl.name}</h3>
+                <span class="mockup-cat">${tpl.category}</span>
+              </div>
+              <span class="mockup-dims mono">${tpl.dims}</span>
+            </div>
+          `;
+          catalogGrid.appendChild(cell);
+        });
+
+        renderAllGridCanvases();
+        syncSelectionUI();
+      }
+
+      function renderAllGridCanvases() {
+        const canvases = Array.from(catalogGrid.querySelectorAll('canvas[data-canvas]'));
+        let idx = 0;
+        function step() {
+          const end = Math.min(idx + 4, canvases.length);
+          for (; idx < end; idx++) {
+            const c = canvases[idx];
+            renderMockup(c, c.dataset.canvas);
+          }
+          if (idx < canvases.length) {
+            requestAnimationFrame(step);
+          }
+        }
+        requestAnimationFrame(step);
+      }
+
+      /* Single & Batch Export (Includes Real Zero-Dependency Store ZIP Builder) */
+      function exportTemplateBlob(templateId, format = 'png', scale = 1) {
+        return new Promise(resolve => {
+          const tpl = TEMPLATES.find(t => t.id === templateId);
+          const custom = getCustom(templateId);
+          const off = document.createElement('canvas');
+          off.dataset.showChecker = 'false';
+          off.width = Math.round(tpl.w * scale);
+          off.height = Math.round(tpl.h * scale);
+          renderMockup(off, templateId, custom);
+          const mime = format === 'webp' ? 'image/webp' : 'image/png';
+          off.toBlob(blob => resolve(blob), mime, 0.94);
+        });
+      }
+
+      function triggerDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+      }
+
+      // Minimal CRC32 + Uncompressed ZIP generator so Batch ZIP actually works locally
+      const crcTable = new Uint32Array(256);
+      for (let n = 0; n < 256; n++) {
+        let c = n;
+        for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+        crcTable[n] = c >>> 0;
+      }
+      function crc32(bytes) {
+        let c = 0xFFFFFFFF;
+        for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+        return (c ^ 0xFFFFFFFF) >>> 0;
+      }
+      function buildZipBlob(entries) {
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+        const enc = new TextEncoder();
+
+        entries.forEach(({ name, data }) => {
+          const nameBytes = enc.encode(name);
+          const crc = crc32(data);
+          const local = new Uint8Array(30 + nameBytes.length);
+          const lv = new DataView(local.buffer);
+          lv.setUint32(0, 0x04034b50, true);
+          lv.setUint16(4, 20, true);
+          lv.setUint16(8, 0, true);
+          lv.setUint32(14, crc, true);
+          lv.setUint32(18, data.length, true);
+          lv.setUint32(22, data.length, true);
+          lv.setUint16(26, nameBytes.length, true);
+          local.set(nameBytes, 30);
+          localParts.push(local, data);
+
+          const central = new Uint8Array(46 + nameBytes.length);
+          const cv = new DataView(central.buffer);
+          cv.setUint32(0, 0x02014b50, true);
+          cv.setUint16(4, 20, true);
+          cv.setUint16(6, 20, true);
+          cv.setUint32(16, crc, true);
+          cv.setUint32(20, data.length, true);
+          cv.setUint32(24, data.length, true);
+          cv.setUint16(28, nameBytes.length, true);
+          cv.setUint32(42, offset, true);
+          central.set(nameBytes, 46);
+          centralParts.push(central);
+          offset += local.length + data.length;
+        });
+
+        const centralSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const end = new Uint8Array(22);
+        const ev = new DataView(end.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, entries.length, true);
+        ev.setUint16(10, entries.length, true);
+        ev.setUint32(12, centralSize, true);
+        ev.setUint32(16, offset, true);
+        return new Blob([...localParts, ...centralParts, end], { type: 'application/zip' });
+      }
+
+      /* File Upload & Validation */
+      const MAX_BYTES = 20 * 1024 * 1024;
+      const VALID_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml']);
+      const errorBanner = document.getElementById('errorBanner');
+      const errorText = document.getElementById('errorText');
+      const renderStatus = document.getElementById('renderStatus');
+      const renderStatusText = document.getElementById('renderStatusText');
+
+      function showError(msg) {
+        errorText.textContent = msg;
+        errorBanner.hidden = false;
+      }
+      function hideError() {
+        errorBanner.hidden = true;
+      }
+      function setStatus(msg) {
+        if (!msg) {
+          renderStatus.hidden = true;
+        } else {
+          renderStatusText.textContent = msg;
+          renderStatus.hidden = false;
+        }
+      }
+
+      function syncSourceHeader() {
+        const chip = document.getElementById('activeFileChip');
+        if (!state.sourceImage) {
+          chip.hidden = true;
+          document.getElementById('dropzoneTitle').textContent = 'Drop design file here or paste (Ctrl+V)';
+        } else {
+          chip.hidden = false;
+          document.getElementById('activeFileName').textContent = state.sourceName;
+          document.getElementById('activeFileDims').textContent = state.sourceDims;
+          document.getElementById('dropzoneTitle').textContent = 'Drop another file to replace active design';
+        }
+        document.querySelectorAll('.sample-btn').forEach(btn => {
+          btn.setAttribute('aria-pressed', String(btn.dataset.sample === state.activeSample));
+        });
+      }
+
+      function handleFile(file) {
+        hideError();
+        if (!file) return;
+        if (!VALID_TYPES.has(file.type)) {
+          showError(`Unsupported file type (${file.name}). Use PNG, JPG, WebP, or SVG under 20 MB.`);
+          return;
+        }
+        if (file.size > MAX_BYTES) {
+          showError(`File exceeds 20 MB limit (${(file.size / 1024 / 1024).toFixed(1)} MB). Compress the image and try again.`);
+          return;
+        }
+        setStatus(`Decoding ${file.name}...`);
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          URL.revokeObjectURL(url);
+          state.sourceImage = img;
+          state.sourceName = file.name;
+          state.sourceDims = `${img.naturalWidth}x${img.naturalHeight}`;
+          state.activeSample = null;
+          syncSourceHeader();
+          renderAllGridCanvases();
+          if (state.activeEditorId) renderEditorCanvas();
+          setStatus(null);
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          setStatus(null);
+          showError(`Could not decode "${file.name}". The file may be corrupted or an unsupported variant.`);
+        };
+        img.src = url;
+      }
+
+      function loadSample(kind) {
+        hideError();
+        const c = createSampleCanvas(kind);
+        state.sourceImage = c;
+        state.activeSample = kind;
+        const labels = {
+          swiss: ['swiss-exhibition.sample', '1200x1500'],
+          ui: ['meridian-dashboard.sample', '1440x960'],
+          emblem: ['kiln-roastery.sample', '1200x1200']
+        };
+        state.sourceName = labels[kind][0];
+        state.sourceDims = labels[kind][1];
+        syncSourceHeader();
+        renderAllGridCanvases();
+        if (state.activeEditorId) renderEditorCanvas();
+      }
+
+      /* Focused Quick Editor Drawer */
+      const editorBackdrop = document.getElementById('editorBackdrop');
+      const editorCanvas = document.getElementById('editorCanvas');
+      editorCanvas.dataset.showChecker = 'true';
+
+      function openEditor(id, triggerEl) {
+        state.activeEditorId = id;
+        state.lastTriggerEl = triggerEl || document.activeElement;
+        const tpl = TEMPLATES.find(t => t.id === id);
+        document.getElementById('editorTitle').textContent = tpl.name;
+        document.getElementById('editorDims').textContent = tpl.dims;
+        syncEditorControls();
+        editorBackdrop.classList.add('is-open');
+        editorBackdrop.setAttribute('aria-hidden', 'false');
+        renderEditorCanvas();
+        document.getElementById('closeEditorBtn').focus();
+      }
+
+      function closeEditor() {
+        if (!state.activeEditorId) return;
+        const closedId = state.activeEditorId;
+        state.activeEditorId = null;
+        editorBackdrop.classList.remove('is-open');
+        editorBackdrop.setAttribute('aria-hidden', 'true');
+        const cellCanvas = catalogGrid.querySelector(`canvas[data-canvas="${closedId}"]`);
+        if (cellCanvas) renderMockup(cellCanvas, closedId);
+        if (state.lastTriggerEl && typeof state.lastTriggerEl.focus === 'function') {
+          state.lastTriggerEl.focus();
+        }
+      }
+
+      function renderEditorCanvas() {
+        if (!state.activeEditorId) return;
+        renderMockup(editorCanvas, state.activeEditorId);
+      }
+
+      function syncEditorControls() {
+        const custom = getCustom(state.activeEditorId);
+
+        // Object Swatches
+        const objWrap = document.getElementById('objectSwatches');
+        objWrap.innerHTML = '';
+        OBJECT_SWATCHES.forEach(sw => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch-btn';
+          b.style.background = sw.hex;
+          b.title = sw.name;
+          b.setAttribute('aria-label', `${sw.name} (${sw.hex})`);
+          b.setAttribute('aria-pressed', String(custom.objectColor.toLowerCase() === sw.hex.toLowerCase()));
+          b.addEventListener('click', () => {
+            custom.objectColor = sw.hex;
+            syncEditorControls();
+            renderEditorCanvas();
+          });
+          objWrap.appendChild(b);
+        });
+        const objColorWrap = document.createElement('label');
+        objColorWrap.className = 'color-input-wrap';
+        objColorWrap.innerHTML = `<input type="color" value="${custom.objectColor}" aria-label="Custom object color" /><span class="mono" style="font-size:0.72rem">Hex</span>`;
+        objColorWrap.querySelector('input').addEventListener('input', e => {
+          custom.objectColor = e.target.value;
+          document.getElementById('objectColorHex').textContent = custom.objectColor.toUpperCase();
+          renderEditorCanvas();
+        });
+        objWrap.appendChild(objColorWrap);
+        document.getElementById('objectColorHex').textContent = custom.objectColor.toUpperCase();
+
+        // Backdrop Swatches
+        const bgWrap = document.getElementById('backdropSwatches');
+        bgWrap.innerHTML = '';
+        BACKDROP_SWATCHES.forEach(sw => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'swatch-btn' + (sw.hex === 'transparent' ? ' swatch-checker' : '');
+          if (sw.hex !== 'transparent') b.style.background = sw.hex;
+          b.title = sw.name;
+          b.setAttribute('aria-label', `${sw.name} backdrop`);
+          b.setAttribute('aria-pressed', String(custom.backdropColor.toLowerCase() === sw.hex.toLowerCase()));
+          b.addEventListener('click', () => {
+            custom.backdropColor = sw.hex;
+            syncEditorControls();
+            renderEditorCanvas();
+          });
+          bgWrap.appendChild(b);
+        });
+        document.getElementById('backdropColorHex').textContent =
+          custom.backdropColor === 'transparent' ? 'TRANSPARENT' : custom.backdropColor.toUpperCase();
+
+        // Curated Studio Angle control (only when template supports multiple poses)
+        const tpl = TEMPLATES.find(t => t.id === state.activeEditorId);
+        const angleGroup = document.getElementById('angleControlGroup');
+        if (tpl.angles.length > 1) {
+          angleGroup.hidden = false;
+          document.getElementById('angleIsoBtn').setAttribute('aria-pressed', String(custom.angle === 'isometric'));
+          document.getElementById('angleFrontBtn').setAttribute('aria-pressed', String(custom.angle === 'front'));
+        } else {
+          angleGroup.hidden = true;
+        }
+
+        // Fit, Scale, Offset, Shadow
+        document.getElementById('fitCoverBtn').setAttribute('aria-pressed', String(custom.fit === 'cover'));
+        document.getElementById('fitContainBtn').setAttribute('aria-pressed', String(custom.fit === 'contain'));
+
+        const scalePct = Math.round(custom.scale * 100);
+        document.getElementById('scaleSlider').value = scalePct;
+        document.getElementById('scaleValue').textContent = `${scalePct}%`;
+
+        document.getElementById('offsetValue').textContent =
+          `${Math.round(custom.offsetX * 100)}%, ${Math.round(custom.offsetY * 100)}%`;
+
+        const shadowPct = Math.round(custom.shadowIntensity * 100);
+        document.getElementById('shadowSlider').value = shadowPct;
+        document.getElementById('shadowValue').textContent = `${shadowPct}%`;
+
+        updateExportBtnLabel();
+      }
+
+      function updateExportBtnLabel() {
+        const fmt = document.getElementById('exportFormatSelect').value.toUpperCase();
+        const sc = document.getElementById('exportScaleSelect').value;
+        document.getElementById('exportSingleBtn').textContent = `Export ${fmt} ${sc}x`;
+      }
+
+      /* Selection & Batch Bar */
+      function syncSelectionUI() {
+        const visible = state.category === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.category === state.category);
+        const allVisibleSelected = visible.length > 0 && visible.every(t => state.selectedIds.has(t.id));
+        document.getElementById('selectAllBtn').textContent = allVisibleSelected
+          ? `Deselect all (${visible.length})`
+          : `Select all (${visible.length})`;
+
+        const bar = document.getElementById('batchBar');
+        const count = state.selectedIds.size;
+        bar.hidden = count === 0;
+        document.getElementById('batchCountText').textContent = `${count} selected`;
+      }
+
+      /* Theme */
+      function applyTheme(t) {
+        state.theme = t;
+        document.documentElement.setAttribute('data-theme', t);
+        localStorage.setItem('zmockup-theme', t);
+        const btn = document.getElementById('themeToggle');
+        const icon = document.getElementById('themeIcon');
+        if (t === 'dark') {
+          btn.setAttribute('aria-label', 'Switch to light mode');
+          icon.innerHTML = '<circle cx="8" cy="8" r="3.2"/><path d="M8 1.5v1.6M8 12.9v1.6M1.5 8h1.6M12.9 8h1.6M3.4 3.4l1.1 1.1M11.5 11.5l1.1 1.1M12.6 3.4l-1.1 1.1M4.5 11.5l-1.1 1.1"/>';
+        } else {
+          btn.setAttribute('aria-label', 'Switch to dark mode');
+          icon.innerHTML = '<path d="M13.5 9.8A5.8 5.8 0 0 1 6.2 2.5a5.8 5.8 0 1 0 7.3 7.3Z"/>';
+        }
+      }
+
+      /* Event Wiring */
+      document.getElementById('themeToggle').addEventListener('click', () => {
+        applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      });
+
+      document.getElementById('uploadTrigger').addEventListener('click', () => {
+        document.getElementById('fileInput').click();
+      });
+      document.getElementById('fileInput').addEventListener('change', e => {
+        handleFile(e.target.files[0]);
+        e.target.value = '';
+      });
+
+      const dropzone = document.getElementById('dropzone');
+      ['dragenter', 'dragover'].forEach(ev => {
+        dropzone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropzone.classList.add('is-dragover');
+        });
+      });
+      ['dragleave', 'drop'].forEach(ev => {
+        dropzone.addEventListener(ev, e => {
+          e.preventDefault();
+          dropzone.classList.remove('is-dragover');
+        });
+      });
+      dropzone.addEventListener('drop', e => {
+        if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+          handleFile(e.dataTransfer.files[0]);
+        }
+      });
+      window.addEventListener('paste', e => {
+        const items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
+        for (const item of items) {
+          if (item.type.startsWith('image/')) {
+            handleFile(item.getAsFile());
+            break;
+          }
+        }
+      });
+
+      document.getElementById('dismissErrorBtn').addEventListener('click', hideError);
+      document.getElementById('clearTopBtn').addEventListener('click', () => {
+        state.sourceImage = null;
+        state.activeSample = null;
+        syncSourceHeader();
+        renderAllGridCanvases();
+        if (state.activeEditorId) renderEditorCanvas();
+      });
+
+      document.querySelectorAll('.sample-btn').forEach(btn => {
+        btn.addEventListener('click', () => loadSample(btn.dataset.sample));
+      });
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.category = tab.dataset.cat;
+          document.querySelectorAll('.filter-tab').forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          buildCatalog();
+        });
+      });
+
+      document.querySelectorAll('[data-global-bg]').forEach(sw => {
+        sw.addEventListener('click', () => {
+          state.globalBackdrop = sw.dataset.globalBg;
+          document.querySelectorAll('[data-global-bg]').forEach(s => s.setAttribute('aria-pressed', String(s === sw)));
+          TEMPLATES.forEach(tpl => {
+            getCustom(tpl.id).backdropColor = state.globalBackdrop;
+          });
+          renderAllGridCanvases();
+          if (state.activeEditorId) {
+            syncEditorControls();
+            renderEditorCanvas();
+          }
+        });
+      });
+
+      document.getElementById('selectAllBtn').addEventListener('click', () => {
+        const visible = state.category === 'all' ? TEMPLATES : TEMPLATES.filter(t => t.category === state.category);
+        const allSelected = visible.every(t => state.selectedIds.has(t.id));
+        visible.forEach(t => {
+          if (allSelected) state.selectedIds.delete(t.id);
+          else state.selectedIds.add(t.id);
+        });
+        buildCatalog();
+      });
+
+      catalogGrid.addEventListener('click', async e => {
+        const openBtn = e.target.closest('[data-open]');
+        if (openBtn) {
+          openEditor(openBtn.dataset.open, openBtn);
+          return;
+        }
+        const dlBtn = e.target.closest('[data-dl]');
+        if (dlBtn) {
+          const id = dlBtn.dataset.dl;
+          dlBtn.disabled = true;
+          const blob = await exportTemplateBlob(id, 'png', 1);
+          triggerDownload(blob, `zmockup-${id}-1x.png`);
+          dlBtn.disabled = false;
+        }
+      });
+
+      catalogGrid.addEventListener('change', e => {
+        if (e.target.classList.contains('cell-checkbox')) {
+          const cell = e.target.closest('.mockup-cell');
+          const id = cell.dataset.id;
+          if (e.target.checked) state.selectedIds.add(id);
+          else state.selectedIds.delete(id);
+          cell.classList.toggle('is-selected', e.target.checked);
+          syncSelectionUI();
+        }
+      });
+
+      /* Editor Controls */
+      document.getElementById('closeEditorBtn').addEventListener('click', closeEditor);
+      editorBackdrop.addEventListener('click', e => {
+        if (e.target === editorBackdrop) closeEditor();
+      });
+      window.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && state.activeEditorId) closeEditor();
+      });
+
+      document.getElementById('fitCoverBtn').addEventListener('click', () => {
+        getCustom(state.activeEditorId).fit = 'cover';
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+      document.getElementById('fitContainBtn').addEventListener('click', () => {
+        getCustom(state.activeEditorId).fit = 'contain';
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+
+      function setScale(pct) {
+        const clamped = Math.max(50, Math.min(200, pct));
+        getCustom(state.activeEditorId).scale = clamped / 100;
+        syncEditorControls();
+        renderEditorCanvas();
+      }
+      document.getElementById('scaleSlider').addEventListener('input', e => setScale(Number(e.target.value)));
+      document.getElementById('scaleDownBtn').addEventListener('click', () => setScale(Math.round(getCustom(state.activeEditorId).scale * 100) - 10));
+      document.getElementById('scaleUpBtn').addEventListener('click', () => setScale(Math.round(getCustom(state.activeEditorId).scale * 100) + 10));
+
+      function nudge(dx, dy) {
+        const c = getCustom(state.activeEditorId);
+        c.offsetX = Math.max(-0.5, Math.min(0.5, +(c.offsetX + dx).toFixed(2)));
+        c.offsetY = Math.max(-0.5, Math.min(0.5, +(c.offsetY + dy).toFixed(2)));
+        syncEditorControls();
+        renderEditorCanvas();
+      }
+      document.getElementById('nudgeLeftBtn').addEventListener('click', () => nudge(-0.05, 0));
+      document.getElementById('nudgeRightBtn').addEventListener('click', () => nudge(0.05, 0));
+      document.getElementById('nudgeUpBtn').addEventListener('click', () => nudge(0, -0.05));
+      document.getElementById('nudgeDownBtn').addEventListener('click', () => nudge(0, 0.05));
+      document.getElementById('centerOffsetBtn').addEventListener('click', () => {
+        const c = getCustom(state.activeEditorId);
+        c.offsetX = 0;
+        c.offsetY = 0;
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+
+      // Curated angle toggle (Isometric 3/4 vs Front Studio)
+      document.getElementById('angleIsoBtn').addEventListener('click', () => {
+        if (!state.activeEditorId) return;
+        getCustom(state.activeEditorId).angle = 'isometric';
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+      document.getElementById('angleFrontBtn').addEventListener('click', () => {
+        if (!state.activeEditorId) return;
+        getCustom(state.activeEditorId).angle = 'front';
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+
+      // Drag-to-pan artwork inside preview
+      let dragging = false, dragStart = null;
+      const frame = document.getElementById('editorCanvasFrame');
+      frame.addEventListener('pointerdown', e => {
+        if (!state.activeEditorId) return;
+        dragging = true;
+        const c = getCustom(state.activeEditorId);
+        dragStart = { x: e.clientX, y: e.clientY, ox: c.offsetX, oy: c.offsetY };
+        frame.setPointerCapture(e.pointerId);
+      });
+      frame.addEventListener('pointermove', e => {
+        if (!dragging || !state.activeEditorId) return;
+        const rect = frame.getBoundingClientRect();
+        const c = getCustom(state.activeEditorId);
+        c.offsetX = Math.max(-0.5, Math.min(0.5, dragStart.ox + (e.clientX - dragStart.x) / rect.width));
+        c.offsetY = Math.max(-0.5, Math.min(0.5, dragStart.oy + (e.clientY - dragStart.y) / rect.height));
+        document.getElementById('offsetValue').textContent =
+          `${Math.round(c.offsetX * 100)}%, ${Math.round(c.offsetY * 100)}%`;
+        renderEditorCanvas();
+      });
+      frame.addEventListener('pointerup', () => { dragging = false; });
+
+      document.getElementById('shadowSlider').addEventListener('input', e => {
+        getCustom(state.activeEditorId).shadowIntensity = Number(e.target.value) / 100;
+        document.getElementById('shadowValue').textContent = `${e.target.value}%`;
+        renderEditorCanvas();
+      });
+
+      document.getElementById('exportFormatSelect').addEventListener('change', updateExportBtnLabel);
+      document.getElementById('exportScaleSelect').addEventListener('change', updateExportBtnLabel);
+
+      document.getElementById('exportSingleBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('exportSingleBtn');
+        const fmt = document.getElementById('exportFormatSelect').value;
+        const scale = Number(document.getElementById('exportScaleSelect').value);
+        btn.disabled = true;
+        btn.textContent = 'Exporting...';
+        const blob = await exportTemplateBlob(state.activeEditorId, fmt, scale);
+        triggerDownload(blob, `zmockup-${state.activeEditorId}-${scale}x.${fmt}`);
+        btn.disabled = false;
+        updateExportBtnLabel();
+      });
+
+      document.getElementById('resetTemplateBtn').addEventListener('click', () => {
+        const tpl = TEMPLATES.find(t => t.id === state.activeEditorId);
+        state.customizations[tpl.id] = getDefaultCustom(tpl);
+        syncEditorControls();
+        renderEditorCanvas();
+      });
+
+      /* Batch Actions */
+      document.getElementById('clearSelectionBtn').addEventListener('click', () => {
+        state.selectedIds.clear();
+        buildCatalog();
+      });
+
+      document.getElementById('downloadZipBtn').addEventListener('click', async () => {
+        const btn = document.getElementById('downloadZipBtn');
+        const ids = Array.from(state.selectedIds);
+        if (!ids.length) return;
+        const [fmt, scaleStr] = document.getElementById('batchFormat').value.split('-');
+        const scale = Number(scaleStr);
+        btn.disabled = true;
+
+        const entries = [];
+        for (let i = 0; i < ids.length; i++) {
+          const id = ids[i];
+          btn.textContent = `Rendering ${i + 1}/${ids.length}...`;
+          setStatus(`Rendering ${i + 1} of ${ids.length} mockups for ZIP archive...`);
+          const blob = await exportTemplateBlob(id, fmt, scale);
+          const buf = new Uint8Array(await blob.arrayBuffer());
+          entries.push({ name: `zmockup-${id}-${scale}x.${fmt}`, data: buf });
+        }
+
+        const zipBlob = buildZipBlob(entries);
+        const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+        triggerDownload(zipBlob, `zmockup-bundle-${stamp}.zip`);
+        btn.textContent = 'Download ZIP';
+        btn.disabled = false;
+        setStatus(null);
+      });
+
+      /* Prototype State Inspection Controls (Footer) */
+      document.getElementById('protoEmptyBtn').addEventListener('click', () => {
+        hideError();
+        setStatus(null);
+        state.sourceImage = null;
+        state.activeSample = null;
+        syncSourceHeader();
+        renderAllGridCanvases();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('protoErrorBtn').addEventListener('click', () => {
+        showError('Unsupported file type (brochure.pdf). Use PNG, JPG, WebP, or SVG under 20 MB.');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('protoLoadingBtn').addEventListener('click', () => {
+        setStatus('Rendering 6 of 12 studio mockups at 2x resolution...');
+        setTimeout(() => setStatus(null), 3200);
+      });
+
+      /* Boot */
+      applyTheme(state.theme);
+      loadSample('swiss');
+      buildCatalog();
+    })();
+  </script>
+</body>
+</html>
